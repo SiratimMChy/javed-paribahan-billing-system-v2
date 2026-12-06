@@ -4,8 +4,35 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bill Payment Statement Manager</title>
+    <title>Javed Paribahan — Transportation & Bill Payment Manager</title>
     <style>
+        :root {
+            --bg-page: #f5f5f2;
+            --bg-surface: #ffffff;
+            --bg-subtle: #fafaf9;
+            --bg-muted: #f4f4f5;
+            --border-subtle: #e4e4e7;
+            --border-strong: #d4d4d8;
+            --text-primary: #18181b;
+            --text-secondary: #52525b;
+            --text-muted: #71717a;
+            --brand-accent: #2b4c7e;
+            --brand-accent-hover: #1e3a63;
+            --brand-soft: #f0f4f8;
+            --success: #15803d;
+            --success-hover: #166534;
+            --success-soft: #f0fdf4;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --danger-soft: #fef2f2;
+            --shadow-sm: 0 1px 2px rgba(24, 24, 27, 0.04);
+            --shadow-md: 0 2px 8px rgba(24, 24, 27, 0.06);
+            --shadow-modal: 0 16px 40px rgba(24, 24, 27, 0.18);
+            --radius-sm: 8px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -13,121 +40,442 @@
         }
 
         body {
-            font-family: Arial, sans-serif;
-            background: #f5f5f5;
-            padding: 10px;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: var(--bg-page);
+            color: var(--text-primary);
+            padding: 12px;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
         }
 
         .container {
-            max-width: 1400px;
+            max-width: 1360px;
             margin: 0 auto;
-            background: white;
-            padding: 15px;
-            border-radius: 10px;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            background: var(--bg-surface);
+            padding: 18px;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--border-subtle);
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Header & Actions */
+        .app-header {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .brand-identity {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .brand-emblem {
+            width: 46px;
+            height: 46px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: #ffffff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 3px 8px rgba(37, 99, 235, 0.22);
+        }
+
+        .brand-emblem svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .brand-label {
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--brand-accent);
+            margin-bottom: 2px;
         }
 
         h1 {
-            text-align: center;
-            color: #333;
-            margin-bottom: 20px;
-            font-size: 1.5rem;
+            text-align: left;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+            font-size: 1.4rem;
+            font-weight: 700;
+            letter-spacing: -0.015em;
+        }
+
+        .brand-subtitle {
+            color: var(--text-muted);
+            font-size: 13px;
         }
 
         .button-group {
             display: flex;
-            gap: 10px;
-            margin-bottom: 20px;
+            gap: 8px;
             flex-wrap: wrap;
+            align-items: center;
         }
 
         button {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 5px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            padding: 9px 16px;
+            border: 1px solid transparent;
+            border-radius: 10px;
             cursor: pointer;
-            font-size: 14px;
+            font-family: inherit;
+            font-size: 13px;
             font-weight: 600;
-            transition: all 0.3s;
+            transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease, background 0.16s ease;
+            white-space: nowrap;
+        }
+
+        button:hover:not(:disabled) {
+            transform: translateY(-1px);
+        }
+
+        button:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        button svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
         }
 
         @media (max-width: 599px) {
-            button {
+            .button-group button {
                 flex: 1;
-                min-width: 150px;
+                min-width: 140px;
             }
         }
 
-        .btn-primary {
-            background: #2563eb;
-            color: white;
+        .btn-primary,
+        .btn-outline-primary {
+            background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(37, 99, 235, 0.22);
         }
 
-        .btn-primary:hover {
-            background: #1d4ed8;
+        .btn-primary:hover:not(:disabled),
+        .btn-outline-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.30);
         }
 
         .btn-success {
-            background: #10b981;
-            color: white;
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(22, 163, 74, 0.22);
         }
 
-        .btn-success:hover {
-            background: #059669;
+        .btn-success:hover:not(:disabled) {
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            box-shadow: 0 4px 10px rgba(22, 163, 74, 0.30);
         }
 
-        .btn-danger {
-            background: #ef4444;
-            color: white;
+        .btn-teal {
+            background: linear-gradient(135deg, #14b8a6 0%, #0d9488 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(13, 148, 136, 0.22);
         }
 
-        .btn-danger:hover {
-            background: #dc2626;
+        .btn-teal:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%);
+            box-shadow: 0 4px 10px rgba(13, 148, 136, 0.30);
+        }
+
+        .btn-indigo {
+            background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(79, 70, 229, 0.22);
+        }
+
+        .btn-indigo:hover:not(:disabled) {
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 100%);
+            box-shadow: 0 4px 10px rgba(79, 70, 229, 0.30);
+        }
+
+        .btn-amber {
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(217, 119, 6, 0.22);
+        }
+
+        .btn-amber:hover:not(:disabled) {
+            background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
+            box-shadow: 0 4px 10px rgba(217, 119, 6, 0.30);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(180deg, #f8fafc 0%, #e2e8f0 100%);
+            color: #1e293b;
+            border-color: #cbd5e1;
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%);
+            color: #0f172a;
+        }
+
+        .btn-info {
+            background: linear-gradient(135deg, #0ea5e9 0%, #0284c7 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.22);
+        }
+
+        .btn-info:hover:not(:disabled) {
+            background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
+            box-shadow: 0 4px 10px rgba(2, 132, 199, 0.30);
+        }
+
+        .btn-danger,
+        .btn-outline-danger {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff;
+            box-shadow: 0 2px 6px rgba(220, 38, 38, 0.22);
+        }
+
+        .btn-danger:hover:not(:disabled),
+        .btn-outline-danger:hover:not(:disabled) {
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            box-shadow: 0 4px 10px rgba(220, 38, 38, 0.30);
         }
 
         .btn-small {
-            padding: 6px 12px;
-            font-size: 12px;
+            padding: 6px 13px;
+            font-size: 12.5px;
+            border-radius: 8px;
             min-width: auto;
             flex: 0;
         }
 
-        .statements-list {
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-        }
-
-        .statement-card {
-            border: 1px solid #e5e7eb;
-            border-radius: 8px;
+        /* Quiet Ledger Summary Strip */
+        .summary-strip {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            margin-bottom: 16px;
             overflow: hidden;
         }
 
+        .summary-cell {
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            border-bottom: 1px solid var(--border-subtle);
+            border-right: 1px solid var(--border-subtle);
+        }
+
+        .summary-cell:nth-child(2n) {
+            border-right: none;
+        }
+
+        .summary-cell:nth-last-child(-n+2) {
+            border-bottom: none;
+        }
+
+        .kpi-label {
+            font-size: 11.5px;
+            font-weight: 600;
+            color: var(--text-muted);
+        }
+
+        .kpi-value {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Search & Company Filter */
+        .filter-bar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .search-box {
+            position: relative;
+            flex: 1 1 260px;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 11px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 15px;
+            height: 15px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 8px 12px 8px 34px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            font-size: 13.5px;
+            font-family: inherit;
+            background: #ffffff;
+            color: var(--text-primary);
+        }
+
+        .filter-select {
+            flex: 0 1 220px;
+            min-width: 180px;
+            padding: 8px 10px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            font-size: 13.5px;
+            font-family: inherit;
+            background: #ffffff;
+            color: var(--text-primary);
+        }
+
+        .search-box input:focus,
+        .filter-select:focus,
+        .form-group input:focus,
+        .form-group select:focus,
+        .challan-group input:focus {
+            outline: none;
+            border-color: var(--brand-accent);
+            box-shadow: 0 0 0 2px rgba(30, 58, 95, 0.12);
+        }
+
+        /* Statement Ledger Sheets */
+        .statements-list {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .statement-card {
+            border: 1px solid var(--border-subtle);
+            border-top: 3px solid var(--brand-accent);
+            border-radius: var(--radius-md);
+            overflow: hidden;
+            background: #ffffff;
+            box-shadow: var(--shadow-sm);
+        }
+
         .statement-header {
-            background: #000;
-            color: white;
-            padding: 15px;
-            text-align: center;
+            background: var(--bg-subtle);
+            color: var(--text-primary);
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+
+        .statement-meta-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-bottom: 10px;
+            margin-bottom: 12px;
+            border-bottom: 1px dashed var(--border-strong);
+            font-size: 12.5px;
+            color: var(--text-secondary);
+        }
+
+        .transporter-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: 0.01em;
+        }
+
+        .transporter-tag svg {
+            width: 15px;
+            height: 15px;
+            color: var(--brand-accent);
+            flex-shrink: 0;
+        }
+
+        .transporter-sub {
+            font-weight: 500;
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .statement-meta-right {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
         }
 
         .bill-number {
-            font-size: 12px;
-            margin-bottom: 8px;
+            font-weight: 700;
+            color: var(--brand-accent);
+            letter-spacing: 0.02em;
+        }
+
+        .entry-count-text {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .billed-to-label {
+            text-align: center;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .print-signature-row {
+            display: none;
         }
 
         .company-name {
-            font-size: 1.5rem;
-            font-weight: bold;
-            margin-bottom: 5px;
-            letter-spacing: 1px;
+            font-size: 1.35rem;
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 4px;
+            letter-spacing: 0.04em;
             text-transform: uppercase;
-            font-family: 'Georgia', serif;
+            font-family: 'Georgia', 'Times New Roman', serif;
+            color: var(--text-primary);
         }
 
         .statement-title {
-            font-size: 1rem;
-            font-weight: 600;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .statement-title strong {
+            color: var(--text-primary);
+            font-weight: 700;
         }
 
         .table-container {
@@ -138,69 +486,157 @@
         .statement-table {
             width: 100%;
             border-collapse: collapse;
-            min-width: 800px;
+            min-width: 780px;
         }
 
         .statement-table th,
         .statement-table td {
-            border: 1px solid #000;
-            padding: 8px;
+            border-bottom: 1px solid var(--border-subtle);
+            border-right: 1px solid var(--border-subtle);
+            padding: 9px 10px;
             text-align: left;
-            font-size: 12px;
+            font-size: 12.5px;
+            vertical-align: middle;
+        }
+
+        .statement-table th.col-action,
+        .statement-table td.col-action {
+            position: sticky;
+            right: 0;
+            z-index: 2;
+            width: 96px;
+            min-width: 96px;
+            box-shadow: -4px 0 10px -4px rgba(24, 24, 27, 0.14);
+        }
+
+        .statement-table th.col-action {
+            background: var(--bg-muted);
+            z-index: 3;
+        }
+
+        .statement-table tbody tr:nth-child(odd) td.col-action {
+            background: #ffffff;
+        }
+
+        .statement-table tbody tr:nth-child(even) td.col-action {
+            background: #fcfcfb;
+        }
+
+        .statement-table tbody tr:hover td.col-action {
+            background: #f4f7fa;
+        }
+
+        .statement-table th:last-child,
+        .statement-table td:last-child {
+            border-right: none;
         }
 
         .statement-table th {
-            background: #000;
-            color: white;
+            background: var(--bg-muted);
+            color: #27272a;
+            font-weight: 600;
+            font-size: 12px;
+            border-bottom: 1.5px solid var(--border-strong);
+            white-space: nowrap;
+        }
+
+        .statement-table tbody tr {
+            background: #ffffff;
+        }
+
+        .statement-table tbody tr:nth-child(even) {
+            background: #fcfcfb;
+        }
+
+        .statement-table tbody tr:hover {
+            background: #f4f7fa;
+        }
+
+        .statement-table .num-col {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
             font-weight: 600;
         }
 
-        .statement-table td {
-            background: white;
+        .statement-table .center-col {
+            text-align: center;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .challan-text {
+            font-family: 'Consolas', 'Courier New', monospace;
+            font-size: 12.5px;
+            color: var(--text-primary);
+            line-height: 1.45;
         }
 
         .statement-actions {
-            padding: 15px;
-            background: #f9fafb;
+            padding: 12px 16px;
+            background: var(--bg-subtle);
+            border-top: 1px solid var(--border-subtle);
             display: flex;
-            gap: 10px;
+            gap: 8px;
             flex-wrap: wrap;
+            align-items: center;
         }
 
-        .statement-actions button {
-            min-width: 130px;
-        }
-
-        .btn-info {
-            background: #0891b2;
-            color: white;
-        }
-
-        .btn-info:hover {
-            background: #0e7490;
+        .statement-actions .push-right {
+            margin-left: auto;
         }
 
         .btn-delete-row {
-            background: #ef4444;
-            color: white;
-            padding: 4px 8px;
-            font-size: 11px;
-            border-radius: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: #ffffff;
+            border: none;
+            padding: 5px 11px;
+            font-size: 12px;
+            font-weight: 600;
+            border-radius: 8px;
             cursor: pointer;
+            box-shadow: 0 2px 5px rgba(220, 38, 38, 0.20);
         }
 
         .btn-delete-row:hover {
-            background: #dc2626;
+            background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+            box-shadow: 0 3px 8px rgba(220, 38, 38, 0.28);
+            color: #ffffff;
         }
 
+        .btn-delete-row svg {
+            width: 13px;
+            height: 13px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 44px 20px;
+            border: 1px dashed var(--border-strong);
+            border-radius: var(--radius-md);
+            background: var(--bg-subtle);
+            color: var(--text-secondary);
+        }
+
+        .empty-state h3 {
+            color: var(--text-primary);
+            margin-bottom: 6px;
+            font-size: 1rem;
+        }
+
+        .empty-state p {
+            font-size: 13.5px;
+            margin-bottom: 16px;
+        }
+
+        /* Modal */
         .modal {
             display: none;
             position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
+            inset: 0;
+            background: rgba(24, 24, 27, 0.48);
             z-index: 1000;
             overflow-y: auto;
         }
@@ -209,161 +645,254 @@
             display: flex;
             align-items: flex-start;
             justify-content: center;
-            padding: 10px;
+            padding: 12px;
         }
 
         .modal-content {
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
+            background: #ffffff;
+            padding: 0;
+            border-radius: var(--radius-lg);
             max-width: 900px;
             width: 100%;
-            margin: 20px auto;
-            max-height: 90vh;
+            margin: 18px auto;
+            max-height: 92vh;
             overflow-y: auto;
+            box-shadow: var(--shadow-modal);
+            border: 1px solid var(--border-subtle);
         }
 
         .modal-header {
+            position: sticky;
+            top: 0;
+            z-index: 15;
+            background: #ffffff;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .modal-header h2 {
-            color: #333;
-            font-size: 1.25rem;
+            color: var(--text-primary);
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .modal-subtitle {
+            font-size: 12.5px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .modal-body {
+            padding: 20px 22px;
+        }
+
+        .modal-header-section {
+            padding-bottom: 18px;
+            margin-bottom: 18px;
+            border-bottom: 1px solid var(--border-subtle);
         }
 
         .close-btn {
-            background: none;
-            border: none;
-            font-size: 28px;
+            background: transparent;
+            border: 1px solid transparent;
+            border-radius: var(--radius-sm);
+            font-size: 22px;
+            line-height: 1;
             cursor: pointer;
-            color: #666;
+            color: var(--text-muted);
             padding: 0;
-            width: 30px;
-            height: 30px;
+            width: 32px;
+            height: 32px;
             flex-shrink: 0;
         }
 
         .close-btn:hover {
-            color: #000;
+            background: var(--bg-muted);
+            color: var(--text-primary);
         }
 
         .form-group {
-            margin-bottom: 15px;
+            margin-bottom: 14px;
+        }
+
+        .modal-header-section .form-group {
+            margin-bottom: 0;
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: 5px;
             font-weight: 600;
-            color: #333;
-            font-size: 14px;
+            color: var(--text-primary);
+            font-size: 13px;
         }
 
         .form-group input,
-        .form-group select {
+        .form-group select,
+        .challan-group input {
             width: 100%;
-            padding: 10px;
-            border: 1px solid #d1d5db;
-            border-radius: 5px;
-            font-size: 14px;
+            padding: 8px 11px;
+            border: 1px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            font-size: 13.5px;
+            font-family: inherit;
+            color: var(--text-primary);
+            background: #ffffff;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
         }
 
         .form-row {
             display: grid;
             grid-template-columns: 1fr;
-            gap: 15px;
+            gap: 14px;
         }
 
         .entries-section {
-            margin-top: 20px;
+            margin-top: 4px;
+        }
+
+        .entries-toolbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .entries-toolbar h3 {
+            font-size: 0.98rem;
+            font-weight: 700;
+            color: var(--text-primary);
         }
 
         .entry-card {
-            border: 1px solid #e5e7eb;
-            padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 15px;
-            background: #f9fafb;
+            border: 1px solid var(--border-subtle);
+            padding: 16px;
+            border-radius: var(--radius-md);
+            margin-bottom: 14px;
+            background: #ffffff;
         }
 
         .entry-header {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 15px;
+            padding-bottom: 10px;
+            margin-bottom: 14px;
+            border-bottom: 1px solid var(--border-subtle);
             flex-wrap: wrap;
             gap: 10px;
         }
 
         .entry-header h4 {
-            color: #333;
-            font-size: 1rem;
+            color: var(--text-primary);
+            font-size: 0.92rem;
+            font-weight: 700;
         }
 
         .challan-section {
-            margin-top: 15px;
-            padding: 15px;
-            background: white;
-            border-radius: 5px;
+            margin-top: 10px;
+            padding: 12px 14px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-sm);
+        }
+
+        .challan-section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .challan-hint {
+            font-size: 11.5px;
+            color: var(--text-muted);
+            font-weight: 400;
         }
 
         .challan-group {
             display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
+            gap: 8px;
+            margin-bottom: 8px;
             align-items: center;
-            flex-wrap: wrap;
+            flex-wrap: nowrap;
         }
 
         .challan-group input {
-            flex: 1;
-            min-width: 150px;
+            width: auto;
+            flex: 1 1 auto;
+            min-width: 140px;
         }
 
         .total-section {
-            margin-top: 20px;
-            padding: 15px;
-            background: #f3f4f6;
-            border-radius: 5px;
+            margin-top: 18px;
+            padding: 14px 16px;
+            background: var(--bg-subtle);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-md);
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
         }
 
         .total-row {
             display: flex;
             justify-content: space-between;
-            margin-bottom: 10px;
-            font-size: 14px;
+            align-items: center;
+            font-size: 13.5px;
             font-weight: 600;
+            color: var(--text-secondary);
         }
 
-        /* Highlight for required fields */
+        .total-row span:last-child {
+            color: var(--text-primary);
+            font-size: 1.08rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--border-subtle);
+            flex-wrap: wrap;
+        }
+
+        /* Validation feedback */
         .required-field {
             position: relative;
         }
 
         .required-field label::after {
             content: " *";
-            color: #ef4444;
+            color: var(--danger);
         }
 
         .input-error {
-            border-color: #ef4444 !important;
-            background-color: #fef2f2;
+            border-color: var(--danger) !important;
+            background-color: var(--danger-soft) !important;
         }
 
         .input-error:focus {
-            outline: 2px solid rgba(239, 68, 68, 0.25);
+            box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.14) !important;
         }
 
         .field-error {
-            color: #dc2626;
+            color: var(--danger);
             font-size: 12px;
             font-weight: 500;
             margin-top: 4px;
-            min-height: 0;
             display: none;
         }
 
@@ -375,82 +904,193 @@
             border-color: #fca5a5;
         }
 
+        /* Toast Notifications */
+        .toast-notification {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 10000;
+            max-width: 440px;
+            padding: 12px 16px;
+            border-radius: var(--radius-md);
+            background: #18181b;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: var(--shadow-modal);
+            border-left: 4px solid #22c55e;
+        }
+
+        .toast-notification.error {
+            border-left-color: #ef4444;
+        }
+
         @media (min-width: 600px) {
             body {
                 padding: 20px;
             }
 
             .container {
-                padding: 25px;
+                padding: 24px;
             }
 
             h1 {
-                font-size: 2rem;
-                margin-bottom: 30px;
+                font-size: 1.6rem;
+            }
+
+            .summary-strip {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .summary-cell {
+                border-bottom: none;
+            }
+
+            .summary-cell:nth-child(2n) {
+                border-right: 1px solid var(--border-subtle);
+            }
+
+            .summary-cell:last-child {
+                border-right: none;
             }
 
             .company-name {
-                font-size: 2rem;
+                font-size: 1.65rem;
             }
 
             .statement-header {
-                padding: 20px;
+                padding: 18px 22px;
             }
 
             .form-row {
                 grid-template-columns: repeat(2, 1fr);
             }
 
-            .statement-table th,
-            .statement-table td {
-                padding: 10px;
-                font-size: 13px;
+            .total-section {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 24px;
             }
 
             .modal-content {
-                padding: 30px;
-            }
-
-            .modal-header h2 {
-                font-size: 1.5rem;
+                margin: 24px auto;
             }
         }
 
         @media (min-width: 1024px) {
             .container {
-                padding: 30px;
+                padding: 28px 30px;
+            }
+
+            .app-header {
+                flex-direction: row;
+                justify-content: space-between;
+                align-items: flex-end;
             }
 
             .company-name {
-                font-size: 2.5rem;
-                letter-spacing: 2px;
+                font-size: 1.85rem;
+                letter-spacing: 0.05em;
             }
 
             .statement-table th,
             .statement-table td {
-                padding: 12px;
-                font-size: 14px;
-            }
-
-            .total-row {
-                font-size: 16px;
+                padding: 9px 11px;
+                font-size: 13px;
             }
         }
 
         @media print {
             body {
-                background: white;
+                background: #ffffff;
                 padding: 0;
             }
 
             .container {
                 box-shadow: none;
+                border: none;
+                padding: 0;
+                max-width: 100%;
             }
 
+            .app-header,
+            .summary-strip,
+            .filter-bar,
             .button-group,
             .statement-actions,
-            .btn-delete-row {
-                display: none;
+            .btn-delete-row,
+            .col-action,
+            .toast-notification {
+                display: none !important;
+            }
+
+            .statement-card {
+                box-shadow: none;
+                border: 1px solid #000000;
+                border-top: 2px solid #000000;
+                border-radius: 0;
+                break-inside: avoid;
+            }
+
+            .statement-card.print-hidden {
+                display: none !important;
+            }
+
+            .statement-header {
+                background: #ffffff !important;
+                color: #000000 !important;
+                border-bottom: 1.5px solid #000000;
+            }
+
+            .bill-number,
+            .entry-count-text,
+            .company-name,
+            .statement-title,
+            .statement-title strong {
+                color: #000000 !important;
+            }
+
+            .statement-table {
+                min-width: 100%;
+            }
+
+            .statement-table th,
+            .statement-table td {
+                border: 1px solid #000000;
+                padding: 7px 8px;
+                font-size: 11.5px;
+                background: #ffffff !important;
+                color: #000000 !important;
+            }
+
+            .statement-table th {
+                background: #f4f4f5 !important;
+                font-weight: 700;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+
+            .transporter-tag,
+            .transporter-sub,
+            .billed-to-label {
+                color: #000000 !important;
+            }
+
+            .print-signature-row {
+                display: flex !important;
+                justify-content: space-between;
+                align-items: flex-end;
+                padding: 28px 18px 14px;
+                font-size: 11.5px;
+                color: #000000;
+                border-top: 1px solid #d4d4d8;
+            }
+
+            .print-signature-line {
+                border-top: 1px solid #000000;
+                padding-top: 4px;
+                min-width: 170px;
+                text-align: center;
+                font-weight: 600;
             }
         }
     </style>
@@ -460,12 +1100,65 @@
 
 <body>
     <div class="container">
-        <h1>📋 Bill Payment Statement Manager</h1>
+        <header class="app-header">
+            <div class="brand-identity">
+                <div class="brand-emblem" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                </div>
+                <div class="brand-block">
+                    <div class="brand-label">Javed Paribahan &bull; Transport &amp; Logistics</div>
+                    <h1>Bill Payment Statement Manager</h1>
+                    <p class="brand-subtitle">Fleet dispatch challans, truck tonnage, driver records, and monthly freight billing.</p>
+                </div>
+            </div>
 
-        <div class="button-group">
-            <button class="btn-primary" onclick="openModal()">+ New Statement</button>
-            <button class="btn-success" onclick="exportToExcel()">📥 Export to Excel</button>
-            <button class="btn-success" onclick="exportToGoogleSheets()">📊 Export to Google Sheets</button>
+            <div class="button-group">
+                <button type="button" class="btn-primary" onclick="openModal()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                    New Statement
+                </button>
+                <button type="button" class="btn-success" onclick="exportToExcel()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Export Excel
+                </button>
+                <button type="button" class="btn-teal" onclick="exportToGoogleSheets()">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"></rect><line x1="3" y1="9" x2="21" y2="9"></line><line x1="9" y1="21" x2="9" y2="9"></line></svg>
+                    Sync Google Sheets
+                </button>
+            </div>
+        </header>
+
+        <section class="summary-strip" aria-label="Billing Summary">
+            <div class="summary-cell">
+                <span class="kpi-label">Statements</span>
+                <span class="kpi-value" id="kpiStatements">0</span>
+            </div>
+            <div class="summary-cell">
+                <span class="kpi-label">Truck Trips</span>
+                <span class="kpi-value" id="kpiEntries">0</span>
+            </div>
+            <div class="summary-cell">
+                <span class="kpi-label">Total Tonnage</span>
+                <span class="kpi-value" id="kpiTonnage">0.00 MT</span>
+            </div>
+            <div class="summary-cell">
+                <span class="kpi-label">Total Freight Bill</span>
+                <span class="kpi-value" id="kpiAmount">0.00</span>
+            </div>
+        </section>
+
+        <div class="filter-bar">
+            <div class="search-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                <input type="text" id="searchInput" placeholder="Search bill no, customer, challan, driver, or truck..." oninput="renderStatements()">
+            </div>
+            <select id="companyFilter" class="filter-select" onchange="renderStatements()">
+                <option value="">All Companies</option>
+                <option value="Rupshi Feed Mills Ltd">Rupshi Feed Mills Ltd</option>
+                <option value="Rupshi Foods Limited">Rupshi Foods Limited</option>
+                <option value="City Edible Oil Ltd.">City Edible Oil Ltd.</option>
+            </select>
+            <button type="button" id="clearFiltersBtn" class="btn-amber btn-small" onclick="clearFilters()" style="display: none;">Clear</button>
         </div>
 
         <div id="statementsList" class="statements-list"></div>
@@ -474,50 +1167,58 @@
     <div id="modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <h2 id="modalTitle">Create New Statement</h2>
-                <button class="close-btn" onclick="closeModal(false)">&times;</button>
-            </div>
-
-            <div class="form-group required-field">
-                <label>Bill Number</label>
-                <input type="text" id="billNumber" placeholder="e.g., CEOL-0925-001">
-                <div class="field-error" id="billNumberError"></div>
-            </div>
-
-            <div class="form-group required-field">
-                <label>Company Name</label>
-                <select id="companyName" onchange="onCompanyChange()">
-                    <option value="">-- Select Company --</option>
-                    <option value="Rupshi Feed Mills Ltd">Rupshi Feed Mills Ltd</option>
-                    <option value="Rupshi Foods Limited">Rupshi Foods Limited</option>
-                    <option value="City Edible Oil Ltd.">City Edible Oil Ltd.</option>
-                </select>
-                <div class="field-error" id="companyNameError"></div>
-            </div>
-
-            <div class="entries-section">
-                <div
-                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
-                    <h3 style="font-size: 1.125rem;">Entries</h3>
-                    <button class="btn-primary btn-small" onclick="addEntry()">+ Add Entry</button>
+                <div>
+                    <h2 id="modalTitle">Create New Statement</h2>
+                    <p class="modal-subtitle">Fields marked with * are required. Unsaved drafts save automatically.</p>
                 </div>
-                <div id="entriesContainer"></div>
+                <button type="button" class="close-btn" aria-label="Close modal" onclick="closeModal(false)">&times;</button>
             </div>
 
-            <div class="total-section">
-                <div class="total-row">
-                    <span>Total Tonnage:</span>
-                    <span id="totalTonnage">0</span>
-                </div>
-                <div class="total-row">
-                    <span>Total Amount:</span>
-                    <span id="totalAmount">0</span>
-                </div>
-            </div>
+            <div class="modal-body">
+                <div class="modal-header-section">
+                    <div class="form-row">
+                        <div class="form-group required-field">
+                            <label>Bill Number</label>
+                            <input type="text" id="billNumber" placeholder="e.g., CEOL-0925-001">
+                            <div class="field-error" id="billNumberError"></div>
+                        </div>
 
-            <div class="button-group" style="margin-top: 20px;">
-                <button class="btn-success" onclick="saveStatement()">💾 Save Statement</button>
-                <button class="btn-danger" onclick="closeModal(true)">Cancel</button>
+                        <div class="form-group required-field">
+                            <label>Company Name</label>
+                            <select id="companyName" onchange="onCompanyChange()">
+                                <option value="">-- Select Company --</option>
+                                <option value="Rupshi Feed Mills Ltd">Rupshi Feed Mills Ltd</option>
+                                <option value="Rupshi Foods Limited">Rupshi Foods Limited</option>
+                                <option value="City Edible Oil Ltd.">City Edible Oil Ltd.</option>
+                            </select>
+                            <div class="field-error" id="companyNameError"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="entries-section">
+                    <div class="entries-toolbar">
+                        <h3>Delivery Entries</h3>
+                        <button type="button" class="btn-primary btn-small" onclick="addEntry()">+ Add Entry</button>
+                    </div>
+                    <div id="entriesContainer"></div>
+                </div>
+
+                <div class="total-section">
+                    <div class="total-row">
+                        <span>Total Tonnage</span>
+                        <span id="totalTonnage">0.00</span>
+                    </div>
+                    <div class="total-row">
+                        <span>Total Payable Amount</span>
+                        <span id="totalAmount">0.00</span>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn-secondary" onclick="closeModal(true)">Cancel</button>
+                    <button type="button" class="btn-success" onclick="saveStatement()">Save Statement</button>
+                </div>
             </div>
         </div>
     </div>
@@ -597,7 +1298,7 @@
 
         function showNotification(message, type) {
             var notification = document.createElement('div');
-            notification.style.cssText = 'position:fixed;top:20px;right:20px;background:' + (type === 'success' ? '#10b981' : '#ef4444') + ';color:white;padding:15px 20px;border-radius:5px;z-index:10000;box-shadow:0 4px 12px rgba(0,0,0,0.15);font-weight:600;max-width:460px;';
+            notification.className = 'toast-notification ' + (type === 'success' ? 'success' : 'error');
             notification.textContent = message;
             document.body.appendChild(notification);
             setTimeout(() => { notification.remove(); }, 4500);
@@ -799,14 +1500,105 @@
             localStorage.setItem('billStatements', JSON.stringify(statements));
         }
 
+        function updateDashboardKPIs() {
+            var kpiStatements = document.getElementById('kpiStatements');
+            var kpiEntries = document.getElementById('kpiEntries');
+            var kpiTonnage = document.getElementById('kpiTonnage');
+            var kpiAmount = document.getElementById('kpiAmount');
+            if (!kpiStatements || !kpiEntries || !kpiTonnage || !kpiAmount) return;
+
+            var totalEntries = 0;
+            var totalTon = 0;
+            var totalAmount = 0;
+
+            for (var i = 0; i < statements.length; i++) {
+                var entries = Array.isArray(statements[i].entries) ? statements[i].entries : [];
+                totalEntries += entries.length;
+                for (var j = 0; j < entries.length; j++) {
+                    totalTon += parseFloat(entries[j].ton) || 0;
+                    totalAmount += parseFloat(entries[j].totalAmount) || 0;
+                }
+            }
+
+            kpiStatements.textContent = String(statements.length);
+            kpiEntries.textContent = String(totalEntries);
+            kpiTonnage.textContent = totalTon.toFixed(2) + ' MT';
+            kpiAmount.textContent = totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        }
+
+        function clearFilters() {
+            var searchEl = document.getElementById('searchInput');
+            var companyEl = document.getElementById('companyFilter');
+            if (searchEl) searchEl.value = '';
+            if (companyEl) companyEl.value = '';
+            renderStatements();
+        }
+
+        function statementMatchesFilter(statement, query, companyFilter) {
+            if (companyFilter && statement.companyName !== companyFilter) {
+                return false;
+            }
+            if (!query) return true;
+
+            if (String(statement.billNumber || '').toLowerCase().indexOf(query) !== -1) return true;
+            if (String(statement.companyName || '').toLowerCase().indexOf(query) !== -1) return true;
+
+            var entries = Array.isArray(statement.entries) ? statement.entries : [];
+            for (var i = 0; i < entries.length; i++) {
+                var e = entries[i];
+                var fields = [e.customerName, e.dbPoint, e.driverName, e.truckNumber, e.date];
+                for (var f = 0; f < fields.length; f++) {
+                    if (String(fields[f] || '').toLowerCase().indexOf(query) !== -1) return true;
+                }
+                var challans = Array.isArray(e.challans) ? e.challans : [];
+                for (var c = 0; c < challans.length; c++) {
+                    if (String(challans[c] || '').toLowerCase().indexOf(query) !== -1) return true;
+                }
+            }
+            return false;
+        }
+
         function renderStatements() {
+            updateDashboardKPIs();
+
             var container = document.getElementById('statementsList');
             container.innerHTML = '';
 
-            for (var i = 0; i < statements.length; i++) {
-                var statement = statements[i];
+            var searchEl = document.getElementById('searchInput');
+            var companyEl = document.getElementById('companyFilter');
+            var clearBtn = document.getElementById('clearFiltersBtn');
+
+            var query = searchEl ? searchEl.value.trim().toLowerCase() : '';
+            var companyFilter = companyEl ? companyEl.value : '';
+            if (clearBtn) {
+                clearBtn.style.display = (query || companyFilter) ? 'inline-flex' : 'none';
+            }
+
+            var filteredStatements = statements.filter(function (s) {
+                return statementMatchesFilter(s, query, companyFilter);
+            });
+
+            if (filteredStatements.length === 0) {
+                var emptyDiv = document.createElement('div');
+                emptyDiv.className = 'empty-state';
+                if (statements.length === 0) {
+                    emptyDiv.innerHTML = '<h3>No Billing Statements Yet</h3>' +
+                        '<p>Create your first logistics bill payment statement to start tracking challans, tonnage, and payouts.</p>' +
+                        '<button type="button" class="btn-primary" onclick="openModal()">+ Create First Statement</button>';
+                } else {
+                    emptyDiv.innerHTML = '<h3>No Matching Statements</h3>' +
+                        '<p>No statements matched your current search or company filter.</p>' +
+                        '<button type="button" class="btn-secondary" onclick="clearFilters()">Reset Filters</button>';
+                }
+                container.appendChild(emptyDiv);
+                return;
+            }
+
+            for (var i = 0; i < filteredStatements.length; i++) {
+                var statement = filteredStatements[i];
                 var card = document.createElement('div');
                 card.className = 'statement-card';
+                card.setAttribute('data-statement-id', String(statement.id));
 
                 // Calculate Totals for display (handle both string and number ton values)
                 let totalTon = statement.entries.reduce((sum, entry) => {
@@ -814,78 +1606,101 @@
                     return sum + tonValue;
                 }, 0);
                 let totalAmount = statement.entries.reduce((sum, entry) => sum + (parseFloat(entry.totalAmount) || 0), 0);
-
+                let formattedAmount = totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
                 var header = '<div class="statement-header">';
-                header += '<div class="bill-number">' + escapeHtml(statement.billNumber) + '</div>';
+                header += '<div class="statement-meta-row">';
+                header += '<span class="transporter-tag">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>' +
+                    'Javed Paribahan <span class="transporter-sub">&mdash; Transport &amp; Freight Logistics</span></span>';
+                header += '<span class="statement-meta-right"><span class="bill-number">Bill No: ' + escapeHtml(statement.billNumber) + '</span>' +
+                    '<span class="entry-count-text">&bull; ' + statement.entries.length + (statement.entries.length === 1 ? ' Trip' : ' Trips') + '</span></span>';
+                header += '</div>';
+                header += '<div class="billed-to-label">Billed To</div>';
                 header += '<div class="company-name">' + escapeHtml(statement.companyName) + '</div>';
-                header += '<div class="statement-title">Bill Payment Statement (Total Ton: ' + totalTon.toFixed(2) + ' / Total Amount: ' + totalAmount.toFixed(2) + ')</div>';
+                header += '<div class="statement-title">Freight Bill Payment Statement &nbsp;&mdash;&nbsp; Total Ton: <strong>' + totalTon.toFixed(2) + ' MT</strong> &nbsp;|&nbsp; Total Amount: <strong>' + formattedAmount + '</strong></div>';
                 header += '</div>';
 
                 var table = '<div class="table-container"><table class="statement-table">';
                 table += '<thead><tr>';
-                table += '<th>SL</th>';
+                table += '<th class="center-col">SL</th>';
                 table += '<th>Date</th>';
                 table += '<th>Challan Number</th>';
                 table += '<th>Customer\'s Name</th>';
                 table += '<th>DB Point</th>';
                 table += '<th>Driver Name</th>';
                 table += '<th>Truck Number</th>';
-                table += '<th>Ton</th>';
+                table += '<th class="num-col">Ton</th>';
                 
                 // Add company-specific column headers
                 if (statement.companyName === 'Rupshi Feed Mills Ltd') {
                     table += '<th>Floating</th>';
                 }
                 
-                table += '<th>Upload Point</th>';
+                table += '<th class="center-col">Upload Point</th>';
                 
                 if (statement.companyName === 'Rupshi Foods Limited') {
                     table += '<th>Solo / Group</th>';
                 }
                 
-                table += '<th>Total Amount</th>';
-                table += '<th>Action</th>';
+                table += '<th class="num-col">Total Amount</th>';
+                table += '<th class="center-col col-action">Action</th>';
                 table += '</tr></thead><tbody>';
 
                 for (var j = 0; j < statement.entries.length; j++) {
                     var entry = statement.entries[j];
-                    var escapedChallans = (entry.challans || []).map(escapeHtml).join('<br>');
+                    var escapedChallans = (entry.challans || []).map(function (c) {
+                        return escapeHtml(c);
+                    }).join('<br>');
+                    var rowAmount = (parseFloat(entry.totalAmount) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                     table += '<tr>';
-                    table += '<td>' + (j + 1) + '</td>';
+                    table += '<td class="center-col">' + (j + 1) + '</td>';
                     table += '<td>' + escapeHtml(entry.date) + '</td>';
-                    table += '<td>' + escapedChallans + '</td>';
+                    table += '<td class="challan-text">' + escapedChallans + '</td>';
                     table += '<td>' + escapeHtml(entry.customerName) + '</td>';
                     table += '<td>' + escapeHtml(entry.dbPoint) + '</td>';
                     table += '<td>' + escapeHtml(entry.driverName) + '</td>';
                     table += '<td>' + escapeHtml(entry.truckNumber) + '</td>';
-                    table += '<td>' + escapeHtml(entry.ton) + '</td>';
+                    table += '<td class="num-col">' + escapeHtml(entry.ton) + '</td>';
                     
                     // Add company-specific data columns
                     if (statement.companyName === 'Rupshi Feed Mills Ltd') {
                         table += '<td>' + escapeHtml(entry.floating || '') + '</td>';
                     }
                     
-                    table += '<td>' + escapeHtml(entry.uploadPoint) + '</td>';
+                    table += '<td class="center-col">' + escapeHtml(entry.uploadPoint) + '</td>';
                     
                     if (statement.companyName === 'Rupshi Foods Limited') {
                         table += '<td>' + escapeHtml(entry.soloGroup || '') + '</td>';
                     }
                     
-                    table += '<td>' + escapeHtml(entry.totalAmount) + '</td>';
-                    table += '<td><button class="btn-delete-row" onclick="deleteRow(' + statement.id + ', ' + j + ')">Delete</button></td>';
+                    table += '<td class="num-col">' + rowAmount + '</td>';
+                    table += '<td class="center-col col-action"><button type="button" class="btn-delete-row" title="Delete row" onclick="deleteRow(' + statement.id + ', ' + j + ')">' +
+                        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>' +
+                        'Delete</button></td>';
                     table += '</tr>';
                 }
 
                 table += '</tbody></table></div>';
 
                 var actions = '<div class="statement-actions">';
-                actions += '<button class="btn-info btn-small" onclick="downloadPDF(' + statement.id + ')">📄 Save as PDF</button>';
-                actions += '<button class="btn-primary btn-small" onclick="editStatement(' + statement.id + ')">✏️ Edit</button>';
-                actions += '<button class="btn-danger btn-small" onclick="deleteStatement(' + statement.id + ')">🗑️ Delete Statement</button>';
+                actions += '<button type="button" class="btn-info btn-small" onclick="downloadPDF(' + statement.id + ')">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg>' +
+                    'Save as PDF</button>';
+                actions += '<button type="button" class="btn-indigo btn-small" onclick="editStatement(' + statement.id + ')">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>' +
+                    'Edit Statement</button>';
+                actions += '<button type="button" class="btn-danger btn-small push-right" onclick="deleteStatement(' + statement.id + ')">' +
+                    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>' +
+                    'Delete Statement</button>';
                 actions += '</div>';
 
-                card.innerHTML = header + table + actions;
+                var printFooter = '<div class="print-signature-row">' +
+                    '<div><strong>Javed Paribahan</strong> &mdash; Transport &amp; Freight Contractor</div>' +
+                    '<div class="print-signature-line">Authorized Signature</div>' +
+                    '</div>';
+
+                card.innerHTML = header + table + printFooter + actions;
                 container.appendChild(card);
             }
         }
@@ -1033,8 +1848,8 @@
             html += '</div>';
 
             html += '<div class="challan-section">';
-            html += '<div class="required-field" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">';
-            html += '<label style="margin: 0; font-size: 14px; font-weight: 600;">Challan Numbers</label>';
+            html += '<div class="required-field challan-section-header">';
+            html += '<div><label style="margin: 0; font-size: 13.5px; font-weight: 600; display: inline;">Challan Numbers</label> <span class="challan-hint">(Press Enter to add more)</span></div>';
             html += '<button type="button" class="btn-primary btn-small" onclick="addChallan(' + currentId + ')">+ Add Challan</button>';
             html += '</div>';
             html += '<div class="challans-container"></div>';
@@ -1553,7 +2368,28 @@
         }
 
         function downloadPDF(id) {
-            // Triggers the browser's print dialog to save the statement view as a PDF
+            // Triggers the browser's print dialog to save the targeted statement view as a PDF
+            var cards = document.querySelectorAll('.statement-card');
+            var targetCard = document.querySelector('.statement-card[data-statement-id="' + id + '"]');
+            if (targetCard && cards.length > 1) {
+                for (var i = 0; i < cards.length; i++) {
+                    cards[i].classList.toggle('print-hidden', cards[i] !== targetCard);
+                }
+                var cleanup = function () {
+                    for (var j = 0; j < cards.length; j++) {
+                        cards[j].classList.remove('print-hidden');
+                    }
+                    if (window.removeEventListener) {
+                        window.removeEventListener('afterprint', cleanup);
+                    }
+                };
+                if (window.addEventListener) {
+                    window.addEventListener('afterprint', cleanup);
+                }
+                window.print();
+                setTimeout(cleanup, 1000);
+                return;
+            }
             window.print();
         }
 
@@ -1699,8 +2535,8 @@
             }
 
             const exportBtn = document.querySelector('button[onclick="exportToGoogleSheets()"]');
-            const originalText = exportBtn.textContent;
-            exportBtn.textContent = '⏳ Exporting...';
+            const originalHtml = exportBtn.innerHTML;
+            exportBtn.textContent = 'Exporting...';
             exportBtn.disabled = true;
 
             try {
@@ -1738,7 +2574,7 @@
                 console.error('Export failed:', error);
                 showNotification('❌ Export failed: ' + error.message, 'error');
             } finally {
-                exportBtn.textContent = originalText;
+                exportBtn.innerHTML = originalHtml;
                 exportBtn.disabled = false;
             }
         }
@@ -1756,6 +2592,16 @@
             if (companyInput) {
                 companyInput.addEventListener('change', function () {
                     clearFieldError(companyInput);
+                });
+            }
+            if (document.addEventListener) {
+                document.addEventListener('keydown', function (e) {
+                    if (e.key === 'Escape') {
+                        var modal = document.getElementById('modal');
+                        if (modal && modal.classList.contains('active')) {
+                            closeModal(false);
+                        }
+                    }
                 });
             }
             loadData();
