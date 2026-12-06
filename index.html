@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bill Payment Statement Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            padding: 10px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        @media (max-width: 599px) {
+            button {
+                flex: 1;
+                min-width: 150px;
+            }
+        }
+
+        .btn-primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+        }
+
+        .btn-danger {
+            background: #ef4444;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #dc2626;
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            min-width: auto;
+            flex: 0;
+        }
+
+        .statements-list {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .statement-card {
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .statement-header {
+            background: #000;
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .bill-number {
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .company-name {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-family: 'Georgia', serif;
+        }
+
+        .statement-title {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .table-container {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .statement-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+
+        .statement-table th,
+        .statement-table td {
+            border: 1px solid #000;
+            padding: 8px;
+            text-align: left;
+            font-size: 12px;
+        }
+
+        .statement-table th {
+            background: #000;
+            color: white;
+            font-weight: 600;
+        }
+
+        .statement-table td {
+            background: white;
+        }
+
+        .statement-actions {
+            padding: 15px;
+            background: #f9fafb;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .statement-actions button {
+            min-width: 130px;
+        }
+
+        .btn-info {
+            background: #0891b2;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #0e7490;
+        }
+
+        .btn-delete-row {
+            background: #ef4444;
+            color: white;
+            padding: 4px 8px;
+            font-size: 11px;
+            border-radius: 3px;
+            cursor: pointer;
+        }
+
+        .btn-delete-row:hover {
+            background: #dc2626;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal.active {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            padding: 10px;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 900px;
+            width: 100%;
+            margin: 20px auto;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .modal-header h2 {
+            color: #333;
+            font-size: 1.25rem;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 28px;
+            cursor: pointer;
+            color: #666;
+            padding: 0;
+            width: 30px;
+            height: 30px;
+            flex-shrink: 0;
+        }
+
+        .close-btn:hover {
+            color: #000;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .entries-section {
+            margin-top: 20px;
+        }
+
+        .entry-card {
+            border: 1px solid #e5e7eb;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            background: #f9fafb;
+        }
+
+        .entry-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .entry-header h4 {
+            color: #333;
+            font-size: 1rem;
+        }
+
+        .challan-section {
+            margin-top: 15px;
+            padding: 15px;
+            background: white;
+            border-radius: 5px;
+        }
+
+        .challan-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .challan-group input {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .total-section {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f3f4f6;
+            border-radius: 5px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Highlight for required fields */
+        .required-field {
+            position: relative;
+        }
+
+        .required-field label::after {
+            content: " *";
+            color: #ef4444;
+        }
+
+        .input-error {
+            border-color: #ef4444 !important;
+            background-color: #fef2f2;
+        }
+
+        .input-error:focus {
+            outline: 2px solid rgba(239, 68, 68, 0.25);
+        }
+
+        .field-error {
+            color: #dc2626;
+            font-size: 12px;
+            font-weight: 500;
+            margin-top: 4px;
+            min-height: 0;
+            display: none;
+        }
+
+        .field-error.visible {
+            display: block;
+        }
+
+        .entry-card.has-error {
+            border-color: #fca5a5;
+        }
+
+        @media (min-width: 600px) {
+            body {
+                padding: 20px;
+            }
+
+            .container {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 2rem;
+                margin-bottom: 30px;
+            }
+
+            .company-name {
+                font-size: 2rem;
+            }
+
+            .statement-header {
+                padding: 20px;
+            }
+
+            .form-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .statement-table th,
+            .statement-table td {
+                padding: 10px;
+                font-size: 13px;
+            }
+
+            .modal-content {
+                padding: 30px;
+            }
+
+            .modal-header h2 {
+                font-size: 1.5rem;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            .container {
+                padding: 30px;
+            }
+
+            .company-name {
+                font-size: 2.5rem;
+                letter-spacing: 2px;
+            }
+
+            .statement-table th,
+            .statement-table td {
+                padding: 12px;
+                font-size: 14px;
+            }
+
+            .total-row {
+                font-size: 16px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+            }
+
+            .button-group,
+            .statement-actions,
+            .btn-delete-row {
+                display: none;
+            }
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+
+<body>
+    <div class="container">
+        <h1>📋 Bill Payment Statement Manager</h1>
+
+        <div class="button-group">
+            <button class="btn-primary" onclick="openModal()">+ New Statement</button>
+            <button class="btn-success" onclick="exportToExcel()">📥 Export to Excel</button>
+            <button class="btn-success" onclick="exportToGoogleSheets()">📊 Export to Google Sheets</button>
+        </div>
+
+        <div id="statementsList" class="statements-list"></div>
+    </div>
+
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Create New Statement</h2>
+                <button class="close-btn" onclick="closeModal(false)">&times;</button>
+            </div>
+
+            <div class="form-group required-field">
+                <label>Bill Number</label>
+                <input type="text" id="billNumber" placeholder="e.g., CEOL-0925-001">
+                <div class="field-error" id="billNumberError"></div>
+            </div>
+
+            <div class="form-group required-field">
+                <label>Company Name</label>
+                <select id="companyName" onchange="onCompanyChange()">
+                    <option value="">-- Select Company --</option>
+                    <option value="Rupshi Feed Mills Ltd">Rupshi Feed Mills Ltd</option>
+                    <option value="Rupshi Foods Limited">Rupshi Foods Limited</option>
+                    <option value="City Edible Oil Ltd.">City Edible Oil Ltd.</option>
+                </select>
+                <div class="field-error" id="companyNameError"></div>
+            </div>
+
+            <div class="entries-section">
+                <div
+                    style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; flex-wrap: wrap; gap: 10px;">
+                    <h3 style="font-size: 1.125rem;">Entries</h3>
+                    <button class="btn-primary btn-small" onclick="addEntry()">+ Add Entry</button>
+                </div>
+                <div id="entriesContainer"></div>
+            </div>
+
+            <div class="total-section">
+                <div class="total-row">
+                    <span>Total Tonnage:</span>
+                    <span id="totalTonnage">0</span>
+                </div>
+                <div class="total-row">
+                    <span>Total Amount:</span>
+                    <span id="totalAmount">0</span>
+                </div>
+            </div>
+
+            <div class="button-group" style="margin-top: 20px;">
+                <button class="btn-success" onclick="saveStatement()">💾 Save Statement</button>
+                <button class="btn-danger" onclick="closeModal(true)">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+
+        var statements = [];
+        var currentStatementId = null;
+        var entryCounter = 0;
+        var actionHistory = [];
+        var actionIndex = -1;
+
+        
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbw6LjiQrGb3xMX_H--B9cywmWnBt_6zulILwwMQ0JB2GGpD0sgUDfjVw0USvwPumPXDEg/exec";
+
+        // Company mapping for sheet names
+        const COMPANY_SHEET_MAP = {
+            "Rupshi Feed Mills Ltd": "Rupshi Feed",
+            "Rupshi Foods Limited": "Rupshi Foods",
+            "City Edible Oil Ltd.": "City Edible Oil"
+        };
+
+        const ALLOWED_COMPANIES = Object.keys(COMPANY_SHEET_MAP);
+
+        function escapeHtml(value) {
+            return String(value == null ? '' : value)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function getTodayDate() {
+            var today = new Date();
+            var yyyy = today.getFullYear();
+            var mm = String(today.getMonth() + 1).padStart(2, '0');
+            var dd = String(today.getDate()).padStart(2, '0');
+            return yyyy + '-' + mm + '-' + dd;
+        }
+
+        function formatDateForStorage(isoDate) {
+            var parts = String(isoDate || '').split('-');
+            if (parts.length !== 3) return isoDate || '';
+            return parts[2] + '/' + parts[1] + '/' + parts[0];
+        }
+
+        function formatDateForInput(storedDate) {
+            var str = String(storedDate || '').trim();
+            if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+            var parts = str.split('/');
+            if (parts.length === 3) {
+                return parts[2] + '-' + parts[1].padStart(2, '0') + '-' + parts[0].padStart(2, '0');
+            }
+            return '';
+        }
+
+        function isValidDateString(dateStr) {
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return false;
+            var parts = dateStr.split('-').map(Number);
+            var year = parts[0];
+            var month = parts[1];
+            var day = parts[2];
+            var parsed = new Date(year, month - 1, day);
+            return parsed.getFullYear() === year &&
+                parsed.getMonth() === month - 1 &&
+                parsed.getDate() === day;
+        }
+
+        function parsePositiveNumber(value) {
+            var trimmed = String(value == null ? '' : value).trim();
+            if (!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(trimmed)) return null;
+            var num = Number(trimmed);
+            if (!Number.isFinite(num) || num <= 0) return null;
+            return num;
+        }
+
+        function showNotification(message, type) {
+            var notification = document.createElement('div');
+            notification.style.cssText = 'position:fixed;top:20px;right:20px;background:' + (type === 'success' ? '#10b981' : '#ef4444') + ';color:white;padding:15px 20px;border-radius:5px;z-index:10000;box-shadow:0 4px 12px rgba(0,0,0,0.15);font-weight:600;max-width:460px;';
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => { notification.remove(); }, 4500);
+        }
+
+        function getErrorElement(inputEl) {
+            if (!inputEl) return null;
+            var formGroup = inputEl.closest('.form-group');
+            if (formGroup) return formGroup.querySelector('.field-error');
+            var challanSection = inputEl.closest('.challan-section');
+            if (challanSection) return challanSection.querySelector('.challan-error');
+            return null;
+        }
+
+        function updateEntryCardErrorState(card) {
+            if (!card) return;
+            var hasInvalidInput = card.querySelector('.input-error') !== null;
+            var hasVisibleError = card.querySelector('.field-error.visible') !== null;
+            card.classList.toggle('has-error', hasInvalidInput || hasVisibleError);
+        }
+
+        function setFieldError(inputEl, message) {
+            if (!inputEl) return;
+            inputEl.classList.add('input-error');
+            inputEl.setAttribute('aria-invalid', 'true');
+            var errEl = getErrorElement(inputEl);
+            if (errEl) {
+                errEl.textContent = message;
+                errEl.classList.add('visible');
+            }
+            updateEntryCardErrorState(inputEl.closest('.entry-card'));
+        }
+
+        function clearFieldError(inputEl) {
+            if (!inputEl) return;
+            inputEl.classList.remove('input-error');
+            inputEl.setAttribute('aria-invalid', 'false');
+            var errEl = getErrorElement(inputEl);
+            if (errEl) {
+                // Only clear shared challan error if no sibling challan input still has an error
+                if (errEl.classList.contains('challan-error')) {
+                    var section = inputEl.closest('.challan-section');
+                    var remainingInvalid = section ? section.querySelector('.challan-input.input-error') : null;
+                    if (!remainingInvalid) {
+                        if (section) section.classList.remove('input-error');
+                        errEl.textContent = '';
+                        errEl.classList.remove('visible');
+                    }
+                } else {
+                    errEl.textContent = '';
+                    errEl.classList.remove('visible');
+                }
+            }
+            updateEntryCardErrorState(inputEl.closest('.entry-card'));
+        }
+
+        function clearAllValidationErrors() {
+            var modal = document.getElementById('modal');
+            if (!modal) return;
+            var invalidInputs = modal.querySelectorAll('.input-error');
+            for (var i = 0; i < invalidInputs.length; i++) {
+                invalidInputs[i].classList.remove('input-error');
+                invalidInputs[i].setAttribute('aria-invalid', 'false');
+            }
+            var errorMsgs = modal.querySelectorAll('.field-error');
+            for (var j = 0; j < errorMsgs.length; j++) {
+                errorMsgs[j].textContent = '';
+                errorMsgs[j].classList.remove('visible');
+            }
+            var cards = modal.querySelectorAll('.entry-card.has-error');
+            for (var k = 0; k < cards.length; k++) {
+                cards[k].classList.remove('has-error');
+            }
+        }
+
+        function saveDraft() {
+            var modal = document.getElementById('modal');
+            if (!modal || !modal.classList.contains('active') || currentStatementId !== null) {
+                return;
+            }
+            var billNumber = document.getElementById('billNumber').value.trim();
+            var companyName = document.getElementById('companyName').value.trim();
+            var entryCards = document.querySelectorAll('#entriesContainer .entry-card');
+            var entries = [];
+            var hasMeaningfulInput = Boolean(billNumber || companyName || entryCards.length > 1);
+
+            for (var i = 0; i < entryCards.length; i++) {
+                var data = extractEntryCardData(entryCards[i]);
+                entries.push(data);
+                if (
+                    data.customerName ||
+                    data.dbPoint ||
+                    data.driverName ||
+                    data.truckNumber ||
+                    data.ton ||
+                    data.totalAmount ||
+                    data.floating ||
+                    data.soloGroup ||
+                    data.challans.length > 0
+                ) {
+                    hasMeaningfulInput = true;
+                }
+            }
+
+            if (hasMeaningfulInput) {
+                var draft = {
+                    statementId: currentStatementId,
+                    billNumber: billNumber,
+                    companyName: companyName,
+                    entries: entries,
+                    timestamp: new Date().getTime()
+                };
+                localStorage.setItem('billStatementDraft', JSON.stringify(draft));
+            }
+        }
+
+        function loadDraft() {
+            var draftRaw = localStorage.getItem('billStatementDraft');
+            if (!draftRaw) return;
+            try {
+                var data = JSON.parse(draftRaw);
+                if (!data || data.statementId !== null || new Date().getTime() - data.timestamp >= 3600000) {
+                    localStorage.removeItem('billStatementDraft');
+                    return;
+                }
+                if (confirm('Restore unsaved draft from ' + new Date(data.timestamp).toLocaleString() + '?')) {
+                    document.getElementById('billNumber').value = data.billNumber || '';
+                    document.getElementById('companyName').value = data.companyName || '';
+
+                    var container = document.getElementById('entriesContainer');
+                    container.innerHTML = '';
+                    entryCounter = 0;
+
+                    if (Array.isArray(data.entries) && data.entries.length > 0) {
+                        for (var i = 0; i < data.entries.length; i++) {
+                            createEntryCard(data.entries[i], { focusChallan: false });
+                        }
+                    } else {
+                        createEntryCard(null, { focusChallan: false });
+                    }
+                    clearAllValidationErrors();
+                    calculateTotal();
+                } else {
+                    localStorage.removeItem('billStatementDraft');
+                }
+            } catch (e) {
+                localStorage.removeItem('billStatementDraft');
+            }
+        }
+
+        function loadData() {
+            var saved = localStorage.getItem('billStatements');
+            if (saved) {
+                try {
+                    var parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed)) {
+                        statements = parsed;
+                        return;
+                    }
+                } catch (e) {
+                    console.error('Failed to parse saved statements:', e);
+                }
+            }
+            statements = [
+                {
+                    id: 1,
+                    billNumber: 'CEOL-0925-001',
+                    companyName: 'City Edible Oil Ltd.',
+                    entries: [
+                        {
+                            date: '01/09/2025',
+                            challans: ['5011036'],
+                            customerName: 'Matri Store',
+                            dbPoint: 'Dariapara Road, Jollarpar',
+                            driverName: 'Emon',
+                            truckNumber: '11-0255',
+                            ton: '3',
+                            uploadPoint: '1',
+                            totalAmount: 1300
+                        },
+                        {
+                            date: '01/09/2025',
+                            challans: ['5011041', '5011040', '5011039'],
+                            customerName: 'Shah Paran Traders',
+                            dbPoint: 'Shibganj, Lakripara',
+                            driverName: 'Selim',
+                            truckNumber: '11-1419',
+                            ton: '5.5',
+                            uploadPoint: '1',
+                            totalAmount: 2500
+                        },
+                    ]
+                }
+            ];
+            saveData();
+        }
+
+        function saveData() {
+            localStorage.setItem('billStatements', JSON.stringify(statements));
+        }
+
+        function renderStatements() {
+            var container = document.getElementById('statementsList');
+            container.innerHTML = '';
+
+            for (var i = 0; i < statements.length; i++) {
+                var statement = statements[i];
+                var card = document.createElement('div');
+                card.className = 'statement-card';
+
+                // Calculate Totals for display (handle both string and number ton values)
+                let totalTon = statement.entries.reduce((sum, entry) => {
+                    let tonValue = parseFloat(entry.ton) || 0;
+                    return sum + tonValue;
+                }, 0);
+                let totalAmount = statement.entries.reduce((sum, entry) => sum + (parseFloat(entry.totalAmount) || 0), 0);
+
+
+                var header = '<div class="statement-header">';
+                header += '<div class="bill-number">' + escapeHtml(statement.billNumber) + '</div>';
+                header += '<div class="company-name">' + escapeHtml(statement.companyName) + '</div>';
+                header += '<div class="statement-title">Bill Payment Statement (Total Ton: ' + totalTon.toFixed(2) + ' / Total Amount: ' + totalAmount.toFixed(2) + ')</div>';
+                header += '</div>';
+
+                var table = '<div class="table-container"><table class="statement-table">';
+                table += '<thead><tr>';
+                table += '<th>SL</th>';
+                table += '<th>Date</th>';
+                table += '<th>Challan Number</th>';
+                table += '<th>Customer\'s Name</th>';
+                table += '<th>DB Point</th>';
+                table += '<th>Driver Name</th>';
+                table += '<th>Truck Number</th>';
+                table += '<th>Ton</th>';
+                
+                // Add company-specific column headers
+                if (statement.companyName === 'Rupshi Feed Mills Ltd') {
+                    table += '<th>Floating</th>';
+                }
+                
+                table += '<th>Upload Point</th>';
+                
+                if (statement.companyName === 'Rupshi Foods Limited') {
+                    table += '<th>Solo / Group</th>';
+                }
+                
+                table += '<th>Total Amount</th>';
+                table += '<th>Action</th>';
+                table += '</tr></thead><tbody>';
+
+                for (var j = 0; j < statement.entries.length; j++) {
+                    var entry = statement.entries[j];
+                    var escapedChallans = (entry.challans || []).map(escapeHtml).join('<br>');
+                    table += '<tr>';
+                    table += '<td>' + (j + 1) + '</td>';
+                    table += '<td>' + escapeHtml(entry.date) + '</td>';
+                    table += '<td>' + escapedChallans + '</td>';
+                    table += '<td>' + escapeHtml(entry.customerName) + '</td>';
+                    table += '<td>' + escapeHtml(entry.dbPoint) + '</td>';
+                    table += '<td>' + escapeHtml(entry.driverName) + '</td>';
+                    table += '<td>' + escapeHtml(entry.truckNumber) + '</td>';
+                    table += '<td>' + escapeHtml(entry.ton) + '</td>';
+                    
+                    // Add company-specific data columns
+                    if (statement.companyName === 'Rupshi Feed Mills Ltd') {
+                        table += '<td>' + escapeHtml(entry.floating || '') + '</td>';
+                    }
+                    
+                    table += '<td>' + escapeHtml(entry.uploadPoint) + '</td>';
+                    
+                    if (statement.companyName === 'Rupshi Foods Limited') {
+                        table += '<td>' + escapeHtml(entry.soloGroup || '') + '</td>';
+                    }
+                    
+                    table += '<td>' + escapeHtml(entry.totalAmount) + '</td>';
+                    table += '<td><button class="btn-delete-row" onclick="deleteRow(' + statement.id + ', ' + j + ')">Delete</button></td>';
+                    table += '</tr>';
+                }
+
+                table += '</tbody></table></div>';
+
+                var actions = '<div class="statement-actions">';
+                actions += '<button class="btn-info btn-small" onclick="downloadPDF(' + statement.id + ')">📄 Save as PDF</button>';
+                actions += '<button class="btn-primary btn-small" onclick="editStatement(' + statement.id + ')">✏️ Edit</button>';
+                actions += '<button class="btn-danger btn-small" onclick="deleteStatement(' + statement.id + ')">🗑️ Delete Statement</button>';
+                actions += '</div>';
+
+                card.innerHTML = header + table + actions;
+                container.appendChild(card);
+            }
+        }
+
+        function deleteRow(statementId, rowIndex) {
+            if (confirm('Are you sure you want to delete this row? This change will be permanent after saving.')) {
+                for (var i = 0; i < statements.length; i++) {
+                    if (statements[i].id === statementId) {
+                        statements[i].entries.splice(rowIndex, 1);
+
+                        // If all entries are gone, delete the whole statement card
+                        if (statements[i].entries.length === 0) {
+                            statements.splice(i, 1);
+                        }
+                        break;
+                    }
+                }
+                saveData();
+                renderStatements();
+            }
+        }
+
+        function openModal() {
+            currentStatementId = null;
+            document.getElementById('modalTitle').textContent = 'Create New Statement';
+            document.getElementById('billNumber').value = '';
+            document.getElementById('companyName').value = '';
+            document.getElementById('entriesContainer').innerHTML = '';
+            entryCounter = 0;
+            clearAllValidationErrors();
+            createEntryCard(null, { focusChallan: false });
+            calculateTotal();
+            document.getElementById('modal').className = 'modal active';
+            loadDraft();
+            setTimeout(() => { document.getElementById('billNumber').focus(); }, 100);
+        }
+
+        function closeModal(discardDraft) {
+            if (discardDraft) {
+                localStorage.removeItem('billStatementDraft');
+            } else {
+                saveDraft();
+            }
+            clearAllValidationErrors();
+            document.getElementById('modal').className = 'modal';
+        }
+
+        setInterval(saveDraft, 30000);
+
+        function buildFieldHtml(config) {
+            var wrapperClass = config.required ? 'form-group required-field' : 'form-group';
+            var html = '<div class="' + wrapperClass + '">';
+            html += '<label>' + escapeHtml(config.label) + '</label>';
+            html += '<input type="' + (config.type || 'text') + '" class="' + config.className + '"';
+            if (config.placeholder) {
+                html += ' placeholder="' + escapeHtml(config.placeholder) + '"';
+            }
+            if (config.step) {
+                html += ' step="' + config.step + '"';
+            }
+            if (config.min !== undefined) {
+                html += ' min="' + config.min + '"';
+            }
+            html += '>';
+            html += '<div class="field-error"></div>';
+            html += '</div>';
+            return html;
+        }
+
+        function extractEntryCardData(card) {
+            var challans = [];
+            var challanInputs = card.querySelectorAll('.challan-input');
+            for (var j = 0; j < challanInputs.length; j++) {
+                var val = challanInputs[j].value.trim();
+                if (val) {
+                    challans.push(val);
+                }
+            }
+            return {
+                date: card.querySelector('.entry-date')?.value || '',
+                customerName: card.querySelector('.entry-customer')?.value || '',
+                dbPoint: card.querySelector('.entry-dbpoint')?.value || '',
+                driverName: card.querySelector('.entry-driver')?.value || '',
+                truckNumber: card.querySelector('.entry-truck')?.value || '',
+                ton: card.querySelector('.entry-ton')?.value || '',
+                uploadPoint: card.querySelector('.entry-upload')?.value || '',
+                totalAmount: card.querySelector('.entry-amount')?.value ?? '',
+                floating: card.querySelector('.entry-floating')?.value || '',
+                soloGroup: card.querySelector('.entry-solo-group')?.value || '',
+                challans: challans
+            };
+        }
+
+        function createEntryCard(initialData, options) {
+            var opts = options || {};
+            var data = initialData || {};
+            entryCounter++;
+            var currentId = entryCounter;
+            var container = document.getElementById('entriesContainer');
+            var entryDiv = document.createElement('div');
+            entryDiv.className = 'entry-card';
+            entryDiv.id = 'entry-' + currentId;
+
+            var selectedCompany = document.getElementById('companyName').value;
+
+            var html = '<div class="entry-header">';
+            html += '<h4>Entry ' + currentId + '</h4>';
+            html += '<button type="button" class="btn-danger btn-small" onclick="removeEntry(' + currentId + ')">Remove</button>';
+            html += '</div>';
+
+            html += '<div class="form-row">';
+            html += buildFieldHtml({ label: 'Date', type: 'date', className: 'entry-date', required: true });
+            html += buildFieldHtml({ label: 'Customer Name', className: 'entry-customer', placeholder: 'Customer name', required: true });
+            html += '</div>';
+
+            html += '<div class="form-row">';
+            html += buildFieldHtml({ label: 'DB Point', className: 'entry-dbpoint', placeholder: 'Delivery point', required: true });
+            html += buildFieldHtml({ label: 'Driver Name', className: 'entry-driver', placeholder: 'Driver name', required: true });
+            html += '</div>';
+
+            html += '<div class="form-row">';
+            html += buildFieldHtml({ label: 'Truck Number', className: 'entry-truck', placeholder: 'Truck number', required: true });
+            html += buildFieldHtml({ label: 'Tonnage', className: 'entry-ton', placeholder: '0', required: true });
+            html += '</div>';
+
+            if (selectedCompany === 'Rupshi Feed Mills Ltd') {
+                html += '<div class="form-row">';
+                html += buildFieldHtml({ label: 'Floating', className: 'entry-floating', placeholder: 'Floating', required: false });
+                html += buildFieldHtml({ label: 'Upload Point', className: 'entry-upload', placeholder: '1', required: true });
+                html += '</div>';
+            } else {
+                html += '<div class="form-row">';
+                html += buildFieldHtml({ label: 'Upload Point', className: 'entry-upload', placeholder: '1', required: true });
+                if (selectedCompany === 'Rupshi Foods Limited') {
+                    html += buildFieldHtml({ label: 'Solo / Group', className: 'entry-solo-group', placeholder: 'Solo or Group', required: false });
+                } else {
+                    html += '<div class="form-group"></div>';
+                }
+                html += '</div>';
+            }
+
+            html += '<div class="form-row">';
+            html += buildFieldHtml({ label: 'Total Amount', type: 'number', className: 'entry-amount', placeholder: '0', step: 'any', min: '0.01', required: true });
+            html += '<div class="form-group"></div>';
+            html += '</div>';
+
+            html += '<div class="challan-section">';
+            html += '<div class="required-field" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">';
+            html += '<label style="margin: 0; font-size: 14px; font-weight: 600;">Challan Numbers</label>';
+            html += '<button type="button" class="btn-primary btn-small" onclick="addChallan(' + currentId + ')">+ Add Challan</button>';
+            html += '</div>';
+            html += '<div class="challans-container"></div>';
+            html += '<div class="field-error challan-error"></div>';
+            html += '</div>';
+
+            entryDiv.innerHTML = html;
+            container.appendChild(entryDiv);
+
+            // Populate values safely via DOM properties (avoids HTML/attribute injection bugs)
+            entryDiv.querySelector('.entry-date').value = data.date ? formatDateForInput(data.date) : getTodayDate();
+            entryDiv.querySelector('.entry-customer').value = data.customerName || '';
+            entryDiv.querySelector('.entry-dbpoint').value = data.dbPoint || '';
+            entryDiv.querySelector('.entry-driver').value = data.driverName || '';
+            entryDiv.querySelector('.entry-truck').value = data.truckNumber || '';
+            entryDiv.querySelector('.entry-ton').value = data.ton !== undefined && data.ton !== null ? String(data.ton) : '';
+            entryDiv.querySelector('.entry-upload').value = data.uploadPoint !== undefined && data.uploadPoint !== null && data.uploadPoint !== '' ? String(data.uploadPoint) : '1';
+            entryDiv.querySelector('.entry-amount').value = data.totalAmount !== undefined && data.totalAmount !== null && data.totalAmount !== '' ? String(data.totalAmount) : '';
+
+            var floatingEl = entryDiv.querySelector('.entry-floating');
+            if (floatingEl) floatingEl.value = data.floating || '';
+
+            var soloGroupEl = entryDiv.querySelector('.entry-solo-group');
+            if (soloGroupEl) soloGroupEl.value = data.soloGroup || '';
+
+            // Attach live validation clearing & total calculation listeners
+            var trackedInputs = entryDiv.querySelectorAll('input');
+            for (var i = 0; i < trackedInputs.length; i++) {
+                trackedInputs[i].addEventListener('input', function () {
+                    clearFieldError(this);
+                    if (this.classList.contains('entry-ton') || this.classList.contains('entry-amount')) {
+                        calculateTotal();
+                    }
+                });
+                trackedInputs[i].addEventListener('change', function () {
+                    clearFieldError(this);
+                    if (this.classList.contains('entry-ton') || this.classList.contains('entry-amount')) {
+                        calculateTotal();
+                    }
+                });
+            }
+
+            // Populate challans
+            var challansContainer = entryDiv.querySelector('.challans-container');
+            var challanList = Array.isArray(data.challans) && data.challans.length > 0 ? data.challans : [''];
+            for (var j = 0; j < challanList.length; j++) {
+                appendChallanInput(currentId, challansContainer, challanList[j], j === 0 && opts.focusChallan);
+            }
+
+            return entryDiv;
+        }
+
+        function onCompanyChange() {
+            clearFieldError(document.getElementById('companyName'));
+
+            var existingEntries = [];
+            var entryCards = document.querySelectorAll('.entry-card');
+            for (var i = 0; i < entryCards.length; i++) {
+                existingEntries.push(extractEntryCardData(entryCards[i]));
+            }
+
+            var container = document.getElementById('entriesContainer');
+            container.innerHTML = '';
+            entryCounter = 0;
+
+            if (existingEntries.length > 0) {
+                for (var k = 0; k < existingEntries.length; k++) {
+                    createEntryCard(existingEntries[k], { focusChallan: false });
+                }
+            } else {
+                createEntryCard(null, { focusChallan: false });
+            }
+
+            calculateTotal();
+        }
+
+        function addEntry() {
+            createEntryCard(null, { focusChallan: false });
+            calculateTotal();
+        }
+
+        function removeEntry(id) {
+            var entry = document.getElementById('entry-' + id);
+            if (entry) {
+                entry.remove();
+                calculateTotal();
+            }
+        }
+
+        function appendChallanInput(entryId, container, value, autoFocus) {
+            var challanDiv = document.createElement('div');
+            challanDiv.className = 'challan-group';
+
+            var input = document.createElement('input');
+            input.type = 'text';
+            input.className = 'challan-input';
+            input.placeholder = 'Challan number';
+            input.value = value || '';
+
+            input.addEventListener('input', function () {
+                clearFieldError(this);
+            });
+            input.addEventListener('keypress', function (e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    addChallan(entryId);
+                }
+            });
+
+            var removeBtn = document.createElement('button');
+            removeBtn.type = 'button';
+            removeBtn.className = 'btn-danger btn-small';
+            removeBtn.textContent = 'Remove';
+            removeBtn.onclick = function () {
+                challanDiv.remove();
+                var card = document.getElementById('entry-' + entryId);
+                if (card) {
+                    var section = card.querySelector('.challan-section');
+                    var remainingInvalid = section ? section.querySelector('.challan-input.input-error') : null;
+                    if (!remainingInvalid) {
+                        var errEl = section ? section.querySelector('.challan-error') : null;
+                        if (errEl) {
+                            errEl.textContent = '';
+                            errEl.classList.remove('visible');
+                        }
+                    }
+                    updateEntryCardErrorState(card);
+                }
+            };
+
+            challanDiv.appendChild(input);
+            challanDiv.appendChild(removeBtn);
+            container.appendChild(challanDiv);
+
+            if (autoFocus) {
+                setTimeout(() => { input.focus(); }, 0);
+            }
+        }
+
+        function addChallan(entryId) {
+            var entry = document.getElementById('entry-' + entryId);
+            if (!entry) return;
+            var section = entry.querySelector('.challan-section');
+            if (section && section.classList.contains('input-error')) {
+                clearFieldError(section);
+            }
+            var container = entry.querySelector('.challans-container');
+            appendChallanInput(entryId, container, '', true);
+        }
+
+        function buildExistingChallanIndex(excludeStatementId) {
+            var challanMap = new Map();
+            for (var i = 0; i < statements.length; i++) {
+                var stmt = statements[i];
+                if (stmt.id === excludeStatementId) continue;
+                var stmtEntries = Array.isArray(stmt.entries) ? stmt.entries : [];
+                for (var j = 0; j < stmtEntries.length; j++) {
+                    var challans = Array.isArray(stmtEntries[j].challans) ? stmtEntries[j].challans : [];
+                    for (var k = 0; k < challans.length; k++) {
+                        var key = String(challans[k] || '').trim().toLowerCase();
+                        if (key && !challanMap.has(key)) {
+                            challanMap.set(key, stmt.billNumber);
+                        }
+                    }
+                }
+            }
+            return challanMap;
+        }
+
+        function validateStatementHeader(billInput, companyInput) {
+            var errors = [];
+            var firstInvalid = null;
+            var billNumber = billInput.value.trim();
+            var companyName = companyInput.value.trim();
+
+            if (!billNumber) {
+                var msg = 'Bill Number is required.';
+                setFieldError(billInput, msg);
+                errors.push(msg);
+                firstInvalid = firstInvalid || billInput;
+            } else if (billNumber.length < 2 || billNumber.length > 50) {
+                var lenMsg = 'Bill Number must be between 2 and 50 characters.';
+                setFieldError(billInput, lenMsg);
+                errors.push(lenMsg);
+                firstInvalid = firstInvalid || billInput;
+            } else if (!/^[A-Za-z0-9][A-Za-z0-9\-_\/ ]*$/.test(billNumber)) {
+                var fmtMsg = 'Bill Number may only use letters, numbers, spaces, "-", "_", or "/".';
+                setFieldError(billInput, fmtMsg);
+                errors.push(fmtMsg);
+                firstInvalid = firstInvalid || billInput;
+            } else {
+                var duplicateBill = statements.find(function (s) {
+                    return s.id !== currentStatementId &&
+                        String(s.billNumber || '').trim().toLowerCase() === billNumber.toLowerCase();
+                });
+                if (duplicateBill) {
+                    var dupMsg = 'Bill Number "' + billNumber + '" already exists.';
+                    setFieldError(billInput, dupMsg);
+                    errors.push(dupMsg);
+                    firstInvalid = firstInvalid || billInput;
+                }
+            }
+
+            if (!companyName) {
+                var compMsg = 'Company Name is required.';
+                setFieldError(companyInput, compMsg);
+                errors.push(compMsg);
+                firstInvalid = firstInvalid || companyInput;
+            } else if (ALLOWED_COMPANIES.indexOf(companyName) === -1) {
+                var invalidCompMsg = 'Please select a valid Company Name.';
+                setFieldError(companyInput, invalidCompMsg);
+                errors.push(invalidCompMsg);
+                firstInvalid = firstInvalid || companyInput;
+            }
+
+            return {
+                errors: errors,
+                firstInvalid: firstInvalid,
+                billNumber: billNumber,
+                companyName: companyName
+            };
+        }
+
+        function validateEntryCard(card, entryIndex, trackers) {
+            var entryLabel = 'Entry ' + (entryIndex + 1);
+            var errors = [];
+            var firstInvalid = null;
+
+            function recordError(el, msg) {
+                setFieldError(el, msg);
+                errors.push(entryLabel + ': ' + msg);
+                if (!firstInvalid) firstInvalid = el;
+            }
+
+            var dateEl = card.querySelector('.entry-date');
+            var customerEl = card.querySelector('.entry-customer');
+            var dbPointEl = card.querySelector('.entry-dbpoint');
+            var driverEl = card.querySelector('.entry-driver');
+            var truckEl = card.querySelector('.entry-truck');
+            var tonEl = card.querySelector('.entry-ton');
+            var uploadEl = card.querySelector('.entry-upload');
+            var amountEl = card.querySelector('.entry-amount');
+            var floatingEl = card.querySelector('.entry-floating');
+            var soloGroupEl = card.querySelector('.entry-solo-group');
+
+            var dateVal = String(dateEl.value || '').trim();
+            var customerVal = String(customerEl.value || '').trim();
+            var dbPointVal = String(dbPointEl.value || '').trim();
+            var driverVal = String(driverEl.value || '').trim();
+            var truckVal = String(truckEl.value || '').trim();
+            var tonVal = String(tonEl.value || '').trim();
+            var uploadVal = String(uploadEl.value || '').trim();
+            var amountVal = String(amountEl.value == null ? '' : amountEl.value).trim();
+
+            if (!dateVal) {
+                recordError(dateEl, 'Date is required.');
+            } else if (!isValidDateString(dateVal)) {
+                recordError(dateEl, 'Enter a valid date.');
+            }
+
+            if (!customerVal) {
+                recordError(customerEl, 'Customer Name is required.');
+            } else if (customerVal.length < 2) {
+                recordError(customerEl, 'Customer Name must be at least 2 characters.');
+            }
+
+            if (!dbPointVal) {
+                recordError(dbPointEl, 'DB Point is required.');
+            } else if (dbPointVal.length < 2) {
+                recordError(dbPointEl, 'DB Point must be at least 2 characters.');
+            }
+
+            if (!driverVal) {
+                recordError(driverEl, 'Driver Name is required.');
+            } else if (driverVal.length < 2) {
+                recordError(driverEl, 'Driver Name must be at least 2 characters.');
+            }
+
+            if (!truckVal) {
+                recordError(truckEl, 'Truck Number is required.');
+            } else if (truckVal.length < 2) {
+                recordError(truckEl, 'Truck Number must be at least 2 characters.');
+            }
+
+            if (!tonVal) {
+                recordError(tonEl, 'Tonnage is required.');
+            } else if (parsePositiveNumber(tonVal) === null) {
+                recordError(tonEl, 'Tonnage must be a positive number greater than 0.');
+            }
+
+            if (!uploadVal) {
+                recordError(uploadEl, 'Upload Point is required.');
+            } else if (/^-?\d+(\.\d+)?$/.test(uploadVal) && parseFloat(uploadVal) <= 0) {
+                recordError(uploadEl, 'Upload Point must be greater than 0.');
+            }
+
+            var parsedAmount = parsePositiveNumber(amountVal);
+            if (!amountVal) {
+                recordError(amountEl, 'Total Amount is required.');
+            } else if (parsedAmount === null) {
+                recordError(amountEl, 'Total Amount must be a positive number greater than 0.');
+            }
+
+            // Duplicate Customer + Date check within the statement
+            if (customerVal.length >= 2 && isValidDateString(dateVal)) {
+                var customerDateKey = customerVal.toLowerCase() + '|' + dateVal;
+                if (trackers.customerDateMap.has(customerDateKey)) {
+                    var prevEntryNum = trackers.customerDateMap.get(customerDateKey);
+                    var dupEntryMsg = 'Duplicate entry for "' + customerVal + '" on ' + formatDateForStorage(dateVal) + ' (already in Entry ' + prevEntryNum + ').';
+                    setFieldError(customerEl, dupEntryMsg);
+                    setFieldError(dateEl, 'Duplicate date for this customer.');
+                    errors.push(entryLabel + ': ' + dupEntryMsg);
+                    if (!firstInvalid) firstInvalid = customerEl;
+                } else {
+                    trackers.customerDateMap.set(customerDateKey, entryIndex + 1);
+                }
+            }
+
+            // Challan validations: required + intra-entry, intra-statement, and cross-statement uniqueness
+            var challanInputs = card.querySelectorAll('.challan-input');
+            var challans = [];
+            var entryChallanSet = new Set();
+
+            for (var j = 0; j < challanInputs.length; j++) {
+                var cInput = challanInputs[j];
+                var cVal = cInput.value.trim();
+                if (!cVal) continue;
+
+                var cKey = cVal.toLowerCase();
+                if (entryChallanSet.has(cKey)) {
+                    recordError(cInput, 'Duplicate challan "' + cVal + '" within ' + entryLabel + '.');
+                } else if (trackers.statementChallanMap.has(cKey)) {
+                    var usedInEntry = trackers.statementChallanMap.get(cKey);
+                    recordError(cInput, 'Challan "' + cVal + '" is already used in Entry ' + usedInEntry + '.');
+                } else if (trackers.existingChallanMap.has(cKey)) {
+                    var existingBillNo = trackers.existingChallanMap.get(cKey);
+                    recordError(cInput, 'Challan "' + cVal + '" already exists in statement "' + existingBillNo + '".');
+                } else {
+                    entryChallanSet.add(cKey);
+                    trackers.statementChallanMap.set(cKey, entryIndex + 1);
+                    challans.push(cVal);
+                }
+            }
+
+            if (challans.length === 0 && card.querySelector('.challan-input.input-error') === null) {
+                var targetChallanInput = challanInputs[0] || card.querySelector('.challan-section');
+                recordError(targetChallanInput, 'At least one Challan Number is required.');
+            }
+
+            var builtEntry = {
+                date: formatDateForStorage(dateVal),
+                challans: challans,
+                customerName: customerVal,
+                dbPoint: dbPointVal,
+                driverName: driverVal,
+                truckNumber: truckVal,
+                ton: tonVal,
+                uploadPoint: uploadVal,
+                totalAmount: parsedAmount || 0
+            };
+
+            if (floatingEl) {
+                builtEntry.floating = floatingEl.value.trim();
+            }
+            if (soloGroupEl) {
+                builtEntry.soloGroup = soloGroupEl.value.trim();
+            }
+
+            return {
+                errors: errors,
+                firstInvalid: firstInvalid,
+                entry: builtEntry
+            };
+        }
+
+        function validateStatementForm() {
+            clearAllValidationErrors();
+
+            var billInput = document.getElementById('billNumber');
+            var companyInput = document.getElementById('companyName');
+            var headerResult = validateStatementHeader(billInput, companyInput);
+
+            var allErrors = headerResult.errors.slice();
+            var firstInvalid = headerResult.firstInvalid;
+            var entryCards = document.querySelectorAll('#entriesContainer .entry-card');
+
+            if (entryCards.length === 0) {
+                allErrors.push('Please add at least one delivery entry.');
+            }
+
+            var trackers = {
+                customerDateMap: new Map(),
+                statementChallanMap: new Map(),
+                existingChallanMap: buildExistingChallanIndex(currentStatementId)
+            };
+
+            var builtEntries = [];
+            for (var i = 0; i < entryCards.length; i++) {
+                var entryResult = validateEntryCard(entryCards[i], i, trackers);
+                allErrors = allErrors.concat(entryResult.errors);
+                if (!firstInvalid && entryResult.firstInvalid) {
+                    firstInvalid = entryResult.firstInvalid;
+                }
+                builtEntries.push(entryResult.entry);
+            }
+
+            return {
+                isValid: allErrors.length === 0,
+                errors: allErrors,
+                firstInvalidElement: firstInvalid,
+                billNumber: headerResult.billNumber,
+                companyName: headerResult.companyName,
+                entries: builtEntries
+            };
+        }
+
+        function calculateTotal() {
+            var totalTon = 0;
+            var totalAmount = 0;
+            var entries = document.querySelectorAll('.entry-card');
+
+            for (var i = 0; i < entries.length; i++) {
+                var tonInput = entries[i].querySelector('.entry-ton');
+                var amountInput = entries[i].querySelector('.entry-amount');
+
+                var ton = parseFloat(tonInput ? tonInput.value : '0') || 0;
+                var amount = parseFloat(amountInput ? amountInput.value : '0') || 0;
+
+                totalTon += ton;
+                totalAmount += amount;
+            }
+
+            document.getElementById('totalTonnage').textContent = totalTon.toFixed(2);
+            document.getElementById('totalAmount').textContent = totalAmount.toFixed(2);
+        }
+
+        function saveStatement() {
+            var validation = validateStatementForm();
+
+            if (!validation.isValid) {
+                var previewErrors = validation.errors.slice(0, 3).join(' | ');
+                var extraCount = validation.errors.length > 3 ? ' (+' + (validation.errors.length - 3) + ' more)' : '';
+                showNotification('Please fix ' + validation.errors.length + ' validation error(s): ' + previewErrors + extraCount, 'error');
+
+                if (validation.firstInvalidElement && typeof validation.firstInvalidElement.focus === 'function') {
+                    validation.firstInvalidElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    validation.firstInvalidElement.focus();
+                }
+                return;
+            }
+
+            // 1. Local Storage Logic (Save/Update)
+            if (currentStatementId) {
+                for (var i = 0; i < statements.length; i++) {
+                    if (statements[i].id === currentStatementId) {
+                        statements[i].billNumber = validation.billNumber;
+                        statements[i].companyName = validation.companyName;
+                        statements[i].entries = validation.entries;
+                        break;
+                    }
+                }
+            } else {
+                var newId = statements.length > 0 ? Math.max.apply(Math, statements.map(function (s) { return s.id; })) + 1 : 1;
+                statements.push({
+                    id: newId,
+                    billNumber: validation.billNumber,
+                    companyName: validation.companyName,
+                    entries: validation.entries
+                });
+            }
+
+            saveData();
+            showNotification('Statement saved locally.', 'success');
+
+            closeModal(true);
+            renderStatements();
+        }
+
+        function editStatement(id) {
+            var statement = statements.find(s => s.id === id);
+
+            if (!statement) return;
+
+            currentStatementId = id;
+            clearAllValidationErrors();
+            document.getElementById('modalTitle').textContent = 'Edit Statement';
+            document.getElementById('billNumber').value = statement.billNumber || '';
+            document.getElementById('companyName').value = statement.companyName || '';
+
+            document.getElementById('entriesContainer').innerHTML = '';
+            entryCounter = 0;
+
+            var entries = Array.isArray(statement.entries) ? statement.entries : [];
+            if (entries.length > 0) {
+                for (var i = 0; i < entries.length; i++) {
+                    createEntryCard(entries[i], { focusChallan: false });
+                }
+            } else {
+                createEntryCard(null, { focusChallan: false });
+            }
+
+            calculateTotal();
+            document.getElementById('modal').className = 'modal active';
+        }
+
+        function deleteStatement(id) {
+            if (confirm('Are you sure you want to delete this ENTIRE statement? This will only remove it locally.')) {
+                var index = statements.findIndex(s => s.id === id);
+                if (index !== -1) {
+                    statements.splice(index, 1);
+                    saveData();
+                    renderStatements();
+                    showNotification('Statement deleted locally.', 'success');
+                }
+            }
+        }
+
+        function downloadPDF(id) {
+            // Triggers the browser's print dialog to save the statement view as a PDF
+            window.print();
+        }
+
+        function exportToExcel() {
+            if (!statements || statements.length === 0) {
+                showNotification('No statements found to export.', 'error');
+                return;
+            }
+
+            if (typeof XLSX === 'undefined') {
+                showNotification('Excel library failed to load. Please check your internet connection and reload.', 'error');
+                return;
+            }
+
+            try {
+                // Create workbook and worksheet
+                const workbook = XLSX.utils.book_new();
+
+                // Prepare data for Excel
+                const excelData = [];
+
+                // Add headers (13 columns now)
+                excelData.push([
+                    'Bill Number',
+                    'Company Name',
+                    'Date',
+                    'Challan Number',
+                    "Customer's Name",
+                    'DB Point',
+                    'Driver Name',
+                    'Truck Number',
+                    'Ton',
+                    'Upload Point',
+                    'Total Amount',
+                    'Floating',
+                    'Solo/Group'
+                ]);
+
+                // Add all statement entries
+                for (let i = 0; i < statements.length; i++) {
+                    const statement = statements[i];
+
+                    for (let j = 0; j < statement.entries.length; j++) {
+                        const entry = statement.entries[j];
+
+                        excelData.push([
+                            statement.billNumber,
+                            statement.companyName,
+                            entry.date,
+                            entry.challans.join('\n'),
+                            entry.customerName,
+                            entry.dbPoint,
+                            entry.driverName,
+                            entry.truckNumber,
+                            entry.ton,
+                            entry.uploadPoint,
+                            entry.totalAmount,
+                            entry.floating || '',
+                            entry.soloGroup || ''
+                        ]);
+                    }
+                }
+
+                // Create worksheet from data
+                const worksheet = XLSX.utils.aoa_to_sheet(excelData);
+
+                // Set column widths
+                worksheet['!cols'] = [
+                    { wch: 15 },  // Bill Number
+                    { wch: 25 },  // Company Name
+                    { wch: 12 },  // Date
+                    { wch: 15 },  // Challan Number
+                    { wch: 20 },  // Customer's Name
+                    { wch: 25 },  // DB Point
+                    { wch: 15 },  // Driver Name
+                    { wch: 15 },  // Truck Number
+                    { wch: 10 },  // Ton
+                    { wch: 12 },  // Upload Point
+                    { wch: 12 },  // Total Amount
+                    { wch: 12 },  // Floating
+                    { wch: 12 }   // Solo/Group
+                ];
+
+                // Apply styles to all cells (centered alignment)
+                const range = XLSX.utils.decode_range(worksheet['!ref']);
+
+                for (let row = range.s.r; row <= range.e.r; row++) {
+                    for (let col = range.s.c; col <= range.e.c; col++) {
+                        const cellAddress = XLSX.utils.encode_cell({ r: row, c: col });
+
+                        if (!worksheet[cellAddress]) continue;
+
+                        // Create cell style with center alignment
+                        worksheet[cellAddress].s = {
+                            alignment: {
+                                horizontal: 'center',
+                                vertical: 'center',
+                                wrapText: true
+                            },
+                            border: {
+                                top: { style: 'thin', color: { rgb: '000000' } },
+                                bottom: { style: 'thin', color: { rgb: '000000' } },
+                                left: { style: 'thin', color: { rgb: '000000' } },
+                                right: { style: 'thin', color: { rgb: '000000' } }
+                            }
+                        };
+
+                        // Make header row bold and with background color
+                        if (row === 0) {
+                            worksheet[cellAddress].s.font = { bold: true, color: { rgb: 'FFFFFF' } };
+                            worksheet[cellAddress].s.fill = {
+                                patternType: 'solid',
+                                fgColor: { rgb: '000000' }
+                            };
+                        }
+                    }
+                }
+
+                // Add worksheet to workbook
+                XLSX.utils.book_append_sheet(workbook, worksheet, 'Bill Statements');
+
+                // Generate filename with timestamp
+                const timestamp = new Date().toISOString().slice(0, 10);
+                const filename = 'Bill_Statements_' + timestamp + '.xlsx';
+
+                // Download the file
+                XLSX.writeFile(workbook, filename);
+
+                const totalEntries = statements.reduce((sum, s) => sum + s.entries.length, 0);
+                showNotification('✅ Exported ' + totalEntries + ' entries to Excel!', 'success');
+
+            } catch (error) {
+                console.error('Excel export error:', error);
+                showNotification('❌ Excel export failed: ' + error.message, 'error');
+            }
+        }
+
+
+        async function exportToGoogleSheets() {
+            if (!statements || statements.length === 0) {
+                showNotification('No statements found to export.', 'error');
+                return;
+            }
+
+            const exportBtn = document.querySelector('button[onclick="exportToGoogleSheets()"]');
+            const originalText = exportBtn.textContent;
+            exportBtn.textContent = '⏳ Exporting...';
+            exportBtn.disabled = true;
+
+            try {
+                const totalEntries = statements.reduce((total, statement) =>
+                    total + statement.entries.length, 0);
+
+                console.log('Exporting', totalEntries, 'entries from', statements.length, 'statements');
+                showNotification('Exporting ' + totalEntries + ' entries...', 'success');
+
+                // Create form data
+                const formData = new URLSearchParams();
+                formData.append('action', 'bulk');
+                formData.append('statements', JSON.stringify(statements));
+                formData.append('totalEntries', totalEntries);
+
+                // Send the request
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const text = await response.text();
+                console.log('Export response:', text);
+
+                if (text.includes('SUCCESS')) {
+                    showNotification('✅ Exported ' + totalEntries + ' entries successfully!', 'success');
+                } else if (text.includes('ERROR')) {
+                    const errorMsg = text.replace('ERROR: ', '');
+                    showNotification('❌ Export failed: ' + errorMsg, 'error');
+                } else {
+                    showNotification('Export completed. Please check your Google Sheet.', 'success');
+                }
+
+            } catch (error) {
+                console.error('Export failed:', error);
+                showNotification('❌ Export failed: ' + error.message, 'error');
+            } finally {
+                exportBtn.textContent = originalText;
+                exportBtn.disabled = false;
+            }
+        }
+
+
+        
+        window.onload = function () {
+            var billInput = document.getElementById('billNumber');
+            var companyInput = document.getElementById('companyName');
+            if (billInput) {
+                billInput.addEventListener('input', function () {
+                    clearFieldError(billInput);
+                });
+            }
+            if (companyInput) {
+                companyInput.addEventListener('change', function () {
+                    clearFieldError(companyInput);
+                });
+            }
+            loadData();
+            renderStatements();
+            if (document.getElementById('modal').classList.contains('active')) {
+                calculateTotal();
+            }
+        };
+    </script>
+</body>
+
+</html>
