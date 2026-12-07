@@ -1798,10 +1798,10 @@ button svg {
         position: fixed !important;
         top: 53% !important;
         left: 50% !important;
-        margin-left: -195px !important;
-        margin-top: -150px !important;
-        width: 390px !important;
-        height: 300px !important;
+        margin-left: -280px !important;
+        margin-top: -215px !important;
+        width: 560px !important;
+        height: 430px !important;
         pointer-events: none !important;
         z-index: -1 !important;
         -webkit-print-color-adjust: exact;
