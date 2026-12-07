@@ -186,6 +186,16 @@ function statementMatchesFilter(statement, query, companyFilter) {
     return false;
 }
 
+function getJpLogoSvg(className) {
+    return '<svg class="' + className + '" viewBox="0 0 130 100" aria-hidden="true">' +
+        '<text x="34" y="72" font-family="\'Segoe UI\', \'Arial Black\', Arial, sans-serif" font-weight="900" font-size="60" letter-spacing="-4" fill="#2d2a73">JP</text>' +
+        '<path d="M 56 16 C 14 2, 4 28, 22 56 C 40 84, 86 96, 118 78" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"></path>' +
+        '<path d="M 60 19 C 24 6, 12 28, 28 53 C 44 78, 86 90, 118 75 C 88 83, 49 69, 34 48 C 20 27, 30 13, 60 19 Z" fill="#b81d7e" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"></path>' +
+        '<path d="M 56 16 C 14 2, 4 28, 22 56 C 40 84, 86 96, 118 78" fill="none" stroke="#0284c7" stroke-width="2.2" stroke-linecap="round"></path>' +
+        '<path d="M 60 19 C 24 6, 12 28, 28 53 C 44 78, 86 90, 118 75 C 88 83, 49 69, 34 48 C 20 27, 30 13, 60 19 Z" fill="#b81d7e"></path>' +
+        '</svg>';
+}
+
 function renderStatements() {
     updateDashboardKPIs();
 
@@ -234,6 +244,33 @@ function renderStatements() {
         }, 0);
         let totalAmount = statement.entries.reduce((sum, entry) => sum + (parseFloat(entry.totalAmount) || 0), 0);
         let formattedAmount = totalAmount.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        var amountInWords = formatAmountInWords(totalAmount);
+        var printDate = formatDateForStorage(getTodayDate());
+        var middleColspan = (statement.companyName === 'Rupshi Feed Mills Ltd' || statement.companyName === 'Rupshi Foods Limited') ? 2 : 1;
+        var totalDataCols = 9 + middleColspan;
+
+        var printPadHeader = '<div class="print-pad-header">';
+        printPadHeader += '<div class="print-pad-brand">';
+        printPadHeader += '<div class="print-pad-top-row">';
+        printPadHeader += getJpLogoSvg('print-jp-logo');
+        printPadHeader += '<div class="print-pad-title-group">';
+        printPadHeader += '<div class="print-pad-bn-title">জাবেদ পরিবহন</div>';
+        printPadHeader += '<div class="print-pad-bn-sub">(পরিবহন সরবরাহকারী প্রতিষ্ঠান)</div>';
+        printPadHeader += '</div>';
+        printPadHeader += '</div>';
+        printPadHeader += '<div class="print-pad-bn-contact">মোবাইল: ০১৭১২-২৪২৮৬৬, ০১৮৮৯-৪৪৪১৫০, ০১৭১৩-৮৬৮২৬৪</div>';
+        printPadHeader += '</div>';
+        printPadHeader += '<div class="print-pad-divider"></div>';
+        printPadHeader += '<div class="print-pad-date-row"><span class="print-pad-date"><span class="print-pad-date-label">তারিখ:</span> ' + escapeHtml(printDate) + '</span></div>';
+        printPadHeader += '<div class="print-pad-billno-row"><span class="print-pad-billno">' + escapeHtml(statement.billNumber) + '</span></div>';
+        printPadHeader += '<div class="print-statement-banner">';
+        printPadHeader += '<svg class="print-banner-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100" fill="#111827"></rect></svg>';
+        printPadHeader += '<div class="print-banner-content">';
+        printPadHeader += '<div class="print-banner-company">' + escapeHtml(statement.companyName) + '</div>';
+        printPadHeader += '<div class="print-banner-title">Bill Payment Statement</div>';
+        printPadHeader += '</div>';
+        printPadHeader += '</div>';
+        printPadHeader += '</div>';
 
         var header = '<div class="statement-header">';
         header += '<div class="statement-meta-row">';
@@ -306,7 +343,21 @@ function renderStatements() {
             table += '</tr>';
         }
 
-        table += '</tbody></table></div>';
+        table += '</tbody>';
+        table += '<tfoot>';
+        table += '<tr class="table-total-row">';
+        table += '<td colspan="7" class="total-label-cell">Total</td>';
+        table += '<td class="num-col">' + totalTon.toFixed(2) + '</td>';
+        table += '<td colspan="' + middleColspan + '"></td>';
+        table += '<td class="num-col">' + formattedAmount + '</td>';
+        table += '<td class="col-action"></td>';
+        table += '</tr>';
+        table += '<tr class="table-words-row">';
+        table += '<td colspan="' + totalDataCols + '" class="in-words-cell"><strong>In Words:</strong> ' + escapeHtml(amountInWords) + '</td>';
+        table += '<td class="col-action"></td>';
+        table += '</tr>';
+        table += '</tfoot>';
+        table += '</table></div>';
 
         var actions = '<div class="statement-actions">';
         actions += '<button type="button" class="btn-info btn-small" onclick="downloadPDF(' + statement.id + ')">' +
@@ -321,11 +372,11 @@ function renderStatements() {
         actions += '</div>';
 
         var printFooter = '<div class="print-signature-row">' +
-            '<div><strong>Javed Paribahan</strong> &mdash; Transport &amp; Freight Contractor</div>' +
+            '<div class="print-signature-note"><strong>Javed Paribahan</strong> &mdash; Transport &amp; Freight Contractor</div>' +
             '<div class="print-signature-line">Authorized Signature</div>' +
             '</div>';
 
-        card.innerHTML = header + table + printFooter + actions;
+        card.innerHTML = printPadHeader + header + table + printFooter + actions;
         container.appendChild(card);
     }
 }

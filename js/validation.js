@@ -18,6 +18,75 @@ function escapeHtml(value) {
         .replace(/'/g, '&#39;');
 }
 
+function convertThreeDigitChunk(num) {
+    var ones = [
+        '', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+        'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+        'Seventeen', 'Eighteen', 'Nineteen'
+    ];
+    var tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+    var parts = [];
+    var hundreds = Math.floor(num / 100);
+    var remainder = num % 100;
+
+    if (hundreds > 0) {
+        parts.push(ones[hundreds] + ' Hundred');
+        if (remainder > 0) {
+            parts.push('and');
+        }
+    }
+
+    if (remainder > 0) {
+        if (remainder < 20) {
+            parts.push(ones[remainder]);
+        } else {
+            var t = Math.floor(remainder / 10);
+            var u = remainder % 10;
+            parts.push(u > 0 ? (tens[t] + '-' + ones[u]) : tens[t]);
+        }
+    }
+
+    return parts.join(' ');
+}
+
+function integerToEnglishWords(n) {
+    if (n === 0) return 'Zero';
+    var scales = ['', 'Thousand', 'Million', 'Billion', 'Trillion'];
+    var chunks = [];
+    var scaleIndex = 0;
+
+    while (n > 0 && scaleIndex < scales.length) {
+        var chunk = n % 1000;
+        if (chunk > 0) {
+            var chunkWords = convertThreeDigitChunk(chunk);
+            if (scales[scaleIndex]) {
+                chunkWords += ' ' + scales[scaleIndex];
+            }
+            chunks.unshift(chunkWords);
+        }
+        n = Math.floor(n / 1000);
+        scaleIndex++;
+    }
+
+    return chunks.join(' ');
+}
+
+function formatAmountInWords(amount) {
+    var parsed = Number(amount);
+    if (!Number.isFinite(parsed) || parsed < 0) {
+        parsed = 0;
+    }
+    var totalPaisa = Math.round(parsed * 100);
+    var wholeTaka = Math.floor(totalPaisa / 100);
+    var paisa = totalPaisa % 100;
+
+    var result = integerToEnglishWords(wholeTaka) + ' Taka';
+    if (paisa > 0) {
+        result += ' and ' + convertThreeDigitChunk(paisa) + ' Paisa';
+    }
+    return result + ' Only.';
+}
+
 function getTodayDate() {
     var today = new Date();
     var yyyy = today.getFullYear();

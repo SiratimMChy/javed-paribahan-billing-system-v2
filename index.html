@@ -5,11 +5,21 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Javed Paribahan — Transportation &amp; Bill Payment Manager</title>
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="css/styles.css?v=20261207h">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 </head>
 
 <body>
+    <div class="print-page-watermark" style="display: none;" aria-hidden="true">
+        <svg viewBox="0 0 130 100" aria-hidden="true">
+            <text x="34" y="72" font-family="'Segoe UI', 'Arial Black', Arial, sans-serif" font-weight="900" font-size="60" letter-spacing="-4" fill="#f3f3f8">JP</text>
+            <path d="M 56 16 C 14 2, 4 28, 22 56 C 40 84, 86 96, 118 78" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round"></path>
+            <path d="M 60 19 C 24 6, 12 28, 28 53 C 44 78, 86 90, 118 75 C 88 83, 49 69, 34 48 C 20 27, 30 13, 60 19 Z" fill="#fbf0f6" stroke="#ffffff" stroke-width="2.4" stroke-linejoin="round"></path>
+            <path d="M 56 16 C 14 2, 4 28, 22 56 C 40 84, 86 96, 118 78" fill="none" stroke="#eef7fc" stroke-width="2.2" stroke-linecap="round"></path>
+            <path d="M 60 19 C 24 6, 12 28, 28 53 C 44 78, 86 90, 118 75 C 88 83, 49 69, 34 48 C 20 27, 30 13, 60 19 Z" fill="#fbf0f6"></path>
+        </svg>
+    </div>
+
     <div class="container">
         <header class="app-header">
             <div class="brand-identity">
@@ -40,21 +50,41 @@
         </header>
 
         <section class="summary-strip" aria-label="Billing Summary">
-            <div class="summary-cell">
-                <span class="kpi-label">Statements</span>
-                <span class="kpi-value" id="kpiStatements">0</span>
+            <div class="summary-cell kpi-card--blue">
+                <div class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Statements</span>
+                    <span class="kpi-value" id="kpiStatements">0</span>
+                </div>
             </div>
-            <div class="summary-cell">
-                <span class="kpi-label">Truck Trips</span>
-                <span class="kpi-value" id="kpiEntries">0</span>
+            <div class="summary-cell kpi-card--cyan">
+                <div class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13" rx="2"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Truck Trips</span>
+                    <span class="kpi-value" id="kpiEntries">0</span>
+                </div>
             </div>
-            <div class="summary-cell">
-                <span class="kpi-label">Total Tonnage</span>
-                <span class="kpi-value" id="kpiTonnage">0.00 MT</span>
+            <div class="summary-cell kpi-card--amber">
+                <div class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Total Tonnage</span>
+                    <span class="kpi-value" id="kpiTonnage">0.00 MT</span>
+                </div>
             </div>
-            <div class="summary-cell">
-                <span class="kpi-label">Total Freight Bill</span>
-                <span class="kpi-value" id="kpiAmount">0.00</span>
+            <div class="summary-cell kpi-card--emerald">
+                <div class="kpi-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+                </div>
+                <div class="kpi-content">
+                    <span class="kpi-label">Total Freight Bill</span>
+                    <span class="kpi-value" id="kpiAmount">0.00</span>
+                </div>
             </div>
         </section>
 
@@ -72,15 +102,45 @@
             <button type="button" id="clearFiltersBtn" class="btn-amber btn-small" onclick="clearFilters()" style="display: none;">Clear</button>
         </div>
 
-        <div id="statementsList" class="statements-list"></div>
+        <table class="print-page-frame" role="presentation">
+            <thead>
+                <tr>
+                    <td>
+                        <div class="print-header-spacer" aria-hidden="true"></div>
+                    </td>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        <div id="statementsList" class="statements-list"></div>
+                    </td>
+                </tr>
+            </tbody>
+            <tfoot>
+                <tr>
+                    <td>
+                        <div class="print-pad-footer">
+                            <svg class="print-banner-bg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect width="100" height="100" fill="#1e3a8a"></rect></svg>
+                            <div class="print-pad-footer-text">বাসা নং- ০৩, রোড নং- ৪০, ব্লক- সি, শাহজালাল উপশহর, সিলেট ।</div>
+                        </div>
+                    </td>
+                </tr>
+            </tfoot>
+        </table>
     </div>
 
     <div id="modal" class="modal">
         <div class="modal-content">
             <div class="modal-header">
-                <div>
-                    <h2 id="modalTitle">Create New Statement</h2>
-                    <p class="modal-subtitle">Fields marked with * are required. Unsaved drafts save automatically.</p>
+                <div class="modal-header-main">
+                    <div class="modal-header-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="12" y1="18" x2="12" y2="12"></line><line x1="9" y1="15" x2="15" y2="15"></line></svg>
+                    </div>
+                    <div>
+                        <h2 id="modalTitle">Create New Statement</h2>
+                        <p class="modal-subtitle">Fields marked with * are required. Unsaved drafts save automatically.</p>
+                    </div>
                 </div>
                 <button type="button" class="close-btn" aria-label="Close modal" onclick="closeModal(false)">&times;</button>
             </div>
@@ -134,9 +194,9 @@
         </div>
     </div>
 
-    <script src="js/validation.js"></script>
-    <script src="js/export.js"></script>
-    <script src="js/app.js"></script>
+    <script src="js/validation.js?v=20261207h"></script>
+    <script src="js/export.js?v=20261207h"></script>
+    <script src="js/app.js?v=20261207h"></script>
 </body>
 
 </html>
