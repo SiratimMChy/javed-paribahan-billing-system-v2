@@ -1,6 +1,6 @@
 # Javed Paribahan — Bill Payment Statement Manager (v2)
 
-A practical, zero-build freight billing and statement management web app—designed around how a transport office actually works day to day.
+A practical freight billing and statement management web app built with React, Vite, and Tailwind CSS—designed around how a transport office actually works day to day.
 
 ## The Story Behind This Project
 
@@ -29,23 +29,37 @@ Rather than introducing a separate database server that the workflow did not cal
 - **Search, Filtering & Summary Strip**: At a glance, the top summary strip tracks total statements, truck trips, tonnage, and freight bill amounts. You can search across bill numbers, customers, challans, drivers, or trucks, or filter by company without affecting full exports.
 - **Export & Print Workflows**:
   - **Excel Export**: Packages all statements into a 13-column `Bill_Statements_YYYY-MM-DD.xlsx` workbook using SheetJS.
-  - **Save as PDF / Print**: Targets only the chosen statement card, hides on-screen controls and action columns, and appends a `Javed Paribahan` authorized signature footer for clean hard-copy or PDF billing.
+  - **Save as PDF / Print**: Targets only the chosen statement card, hides on-screen controls and action columns, and renders the official `Javed Paribahan` A4 receipt pad layout (letterhead, subtle `JP` watermark, total & English amount-in-words footer, authorized signature, and address bar).
   - **Google Sheets Sync**: Posts serialized statement batches (`action=bulk`) to a configured Google Apps Script web app endpoint.
 
 ## How the Code Is Organized
 
 ```text
 .
-├── index.html          # Main dashboard layout and statement entry modal
-├── css/
-│   └── styles.css      # Theme tokens, responsive rules, button gradients, and print layout
-└── js/
-    ├── validation.js   # Configuration, formatting helpers, and form/duplicate validation
-    ├── export.js       # Targeted PDF printing, SheetJS Excel export, and Google Sheets sync
-    └── app.js          # State management, localStorage/drafts, filtering, and CRUD actions
+├── index.html                  # Vite HTML entry point with JP favicon
+├── package.json                # React, Vite, Tailwind CSS, and SheetJS dependencies
+├── vite.config.js              # Vite + React + Tailwind CSS plugin configuration
+└── src/
+    ├── main.jsx                # React root mount
+    ├── index.css               # Tailwind CSS entry, custom scrollbars, animations & A4 print CSS
+    ├── App.jsx                 # Application state, filtering, drafts, and CRUD orchestration
+    ├── constants/
+    │   └── companies.js        # Google Apps Script endpoint and client company map
+    ├── utils/
+    │   ├── formatters.js       # Date, currency, numeric, and English amount-in-words helpers
+    │   ├── storage.js          # localStorage statements & 1-hour draft persistence
+    │   ├── validation.js       # Header, entry, and duplicate challan validation
+    │   └── export.js           # Targeted PDF print, SheetJS Excel export, and Google Sheets sync
+    └── components/
+        ├── Header.jsx          # Hero gradient header with JP emblem and action buttons
+        ├── SummaryStrip.jsx    # 4-card KPI billing summary strip
+        ├── FilterBar.jsx       # Search and company filter toolbar
+        ├── StatementCard.jsx   # Responsive ledger card + official A4 receipt pad print view
+        ├── StatementModal.jsx  # Create/edit statement modal with live totals
+        ├── EntryCard.jsx       # Dynamic delivery entry & multi-challan editor
+        ├── JpLogo.jsx          # Shared Javed Paribahan JP SVG emblem & watermark
+        └── Toast.jsx           # Toast notification banner
 ```
-
-The app uses standard `<link>` and ordered `<script>` tags instead of ES module bundlers so it runs immediately when opened directly from disk (`file://`) as well as on static hosts like GitHub Pages.
 
 ## Running Locally
 
@@ -54,11 +68,23 @@ The app uses standard `<link>` and ordered `<script>` tags instead of ES module 
    git clone https://github.com/SiratimMChy/javed-paribahan-billing-system-v2.git
    cd javed-paribahan-billing-system-v2
    ```
-2. Open `index.html` directly in any modern browser, or run it through a local static server such as VS Code Live Server.
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Start the Vite development server:
+   ```bash
+   npm run dev
+   ```
+4. Build for production or preview the production bundle:
+   ```bash
+   npm run build
+   npm run preview
+   ```
 
-> **Offline vs. Online Behavior:** Entering statements, validation, auto-save drafts, filtering, and printing/saving PDFs all work completely offline. Loading SheetJS (`cdnjs.cloudflare.com`, v0.18.5) for Excel export and syncing to Google Sheets require an internet connection.
+> **Offline vs. Online Behavior:** Entering statements, validation, auto-save drafts, filtering, Excel export (`xlsx`), and printing/saving PDFs all work completely offline once running/built. Syncing to Google Sheets requires an internet connection.
 
 ## Configuration & Stack
 
-- **Endpoints & Companies**: `WEB_APP_URL` and `COMPANY_SHEET_MAP` live at the top of `js/validation.js` if you want to point Google Sheets sync to your own Apps Script deployment or add new client companies.
-- **Stack**: HTML5, CSS3, Vanilla JavaScript, [SheetJS (`xlsx` v0.18.5)](https://sheetjs.com/), Browser `localStorage`, and Google Apps Script.
+- **Endpoints & Companies**: `WEB_APP_URL` and `COMPANY_SHEET_MAP` live in `src/constants/companies.js` if you want to point Google Sheets sync to your own Apps Script deployment or add new client companies.
+- **Stack**: React 19, Vite 6, Tailwind CSS v4, [SheetJS (`xlsx` v0.18.5)](https://sheetjs.com/), Browser `localStorage`, and Google Apps Script.
